@@ -22,6 +22,7 @@ import { useState } from "react";
 import { DashboardProvider } from "../../context/Dashboard/DashboardProvider";
 import ScrollToTop from "../../components/ReusableComp/ScrollToTop";
 import StudentNotificationBell from "../../components/Notifications/StudentNotificationBell";
+import { useChatbot } from "../../context/AiChatbot/useChatbot";
 
 const DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -102,6 +103,7 @@ const DashboardContent = ({
   setSidebarOpen,
 }) => {
   const navigate = useNavigate();
+  const { openChatbot } = useChatbot();
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -247,6 +249,7 @@ const DashboardContent = ({
 
             <button
               type="button"
+              onClick={openChatbot}
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-bold text-sky-600 transition hover:bg-sky-50"
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -369,7 +372,7 @@ const DashboardContent = ({
       </div>
 
       {/* Floating Dashboard Actions */}
-      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-3 sm:bottom-7 sm:right-7">
+      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-2 sm:bottom-7 sm:right-7">
         {/* Scroll to Top */}
         <button
           type="button"
