@@ -7,10 +7,13 @@ import {
   Send,
   Sparkles,
   X,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { useChatbot } from "../context/AiChatbot/useChatbot";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useLocation } from "react-router";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -57,6 +60,10 @@ export default function ScholarXChatbot() {
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+
+  const location = useLocation();
+
+const isDashboard = location.pathname.startsWith("/dashboard");
 
   // Scroll to latest message
   useEffect(() => {
@@ -643,7 +650,7 @@ export default function ScholarXChatbot() {
   type="button"
   onClick={() => handleSendMessage()}
   disabled={!input.trim() || isTyping}
-  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-sky-600 text-white shadow-md shadow-sky-200 transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40"
+  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-sky-500 to-sky-600 text-white shadow-md shadow-sky-200 transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40"
   aria-label="Send message"
 >
   <Send size={17} />
@@ -658,97 +665,100 @@ export default function ScholarXChatbot() {
         </div>
       </aside>
 
-      {/* ===================================================== */}
-      {/* FLOATING CHAT + SCROLL CONTROLS */}
-      {/* ===================================================== */}
+      
+{/* ===================================================== */}
+{/* FLOATING CHAT + PUBLIC PAGE SCROLL CONTROLS */}
+{/* ===================================================== */}
 
-      <div className="fixed bottom-5 right-5 z-997 flex items-end gap-2">
-        {/* CHAT BUTTON */}
-        <button
+<div
+  className={`fixed bottom-5 z-997 flex items-end gap-2 sm:bottom-7 ${
+    isDashboard
+      ? "right-19 sm:right-21"
+      : "right-5 sm:right-7"
+  }`}
+>
+
+  {/* CHAT BUTTON */}
+  <button
+    type="button"
+    onClick={() => {
+      if (isOpen) {
+        closeChatbot();
+      } else {
+        openChatbot();
+      }
+    }}
+    className={`
+      group relative flex h-12 w-12
+      items-center justify-center
+      rounded-2xl
+      border border-sky-300/70
+      bg-white/95 text-sky-600
+      shadow-[0_8px_30px_rgba(14,165,233,0.18)]
+      backdrop-blur-xl
+      transition-all duration-200
+      hover:-translate-y-1
+      hover:border-sky-400
+      hover:bg-sky-600
+      hover:text-white
+      ${isOpen ? "bg-sky-50 text-sky-700" : ""}
+    `}
+    aria-label="Open ScholarX AI"
+  >
+    {!isOpen && (
+      <span className="absolute -right-0.5 -top-0.5 flex h-3 w-3">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-60" />
+        <span className="relative inline-flex h-3 w-3 rounded-full border-2 border-white bg-sky-500" />
+      </span>
+    )}
+
+    {isOpen ? (
+      <ChevronDown size={21} />
+    ) : (
+      <MessageCircle size={21} />
+    )}
+  </button>
+
+  {/* PUBLIC PAGE SCROLL CONTROLS */}
+  {!isDashboard && (
+    <div className="flex flex-col gap-2">
+
+      {/* Scroll to Top */}
+      <button
           type="button"
-          onClick={() => {
-            if (isOpen) {
-              closeChatbot();
-            } else {
-              openChatbot();
-            }
-          }}
-          className={`
-                        group relative flex h-12 w-12
-                        items-center justify-center
-                        rounded-2xl
-
-                        border border-sky-300/70
-                        bg-white/95
-                        text-sky-600
-
-                        shadow-[0_8px_30px_rgba(14,165,233,0.18)]
-
-                        backdrop-blur-xl
-                        transition-all duration-200
-
-                        hover:-translate-y-1
-                        hover:border-sky-400
-                        hover:bg-sky-600
-                        hover:text-white
-                        hover:shadow-[0_12px_35px_rgba(14,165,233,0.25)]
-
-                        ${isOpen ? "bg-sky-50 text-sky-700" : ""}
-                    `}
-          aria-label="Open ScholarX AI"
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: "smooth",
+            })
+          }
+          aria-label="Scroll to top"
+          title="Scroll to top"
+          className="group flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-100 bg-white/95 text-sky-600 shadow-lg shadow-slate-900/10 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-sky-300 hover:bg-sky-500 hover:text-white hover:shadow-sky-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
         >
-          {/* Notification dot */}
-          {!isOpen && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-3 w-3">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-60" />
-              <span className="relative inline-flex h-3 w-3 rounded-full border-2 border-white bg-sky-500" />
-            </span>
-          )}
-
-          {isOpen ? (
-            <ChevronDown
-              size={21}
-              className="transition-transform group-hover:translate-y-0.5"
-            />
-          ) : (
-            <MessageCircle
-              size={21}
-              className="transition-transform group-hover:scale-110"
-            />
-          )}
+          <ArrowUp className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-0.5" />
         </button>
 
-        {/* SCROLL BUTTONS */}
-        <div className="flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={() =>
-              window.scrollTo({
-                top: 0,
-                behavior: "smooth",
-              })
-            }
-            className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-200/80 bg-white/95 text-sky-500 shadow-[0_8px_30px_rgba(15,23,42,0.12)] backdrop-blur-xl transition hover:-translate-y-1 hover:border-sky-300 hover:bg-sky-600 hover:text-white"
-            aria-label="Scroll to top"
-          >
-            ↑
-          </button>
+      {/* Scroll to Bottom */}
+      <button
+          type="button"
+          onClick={() =>
+            window.scrollTo({
+              top: document.documentElement.scrollHeight,
+              behavior: "smooth",
+            })
+          }
+          aria-label="Scroll to top"
+          title="Scroll to top"
+          className="group flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-100 bg-white/95 text-sky-600 shadow-lg shadow-slate-900/10 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-sky-300 hover:bg-sky-500 hover:text-white hover:shadow-sky-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
+        >
+          <ArrowDown className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-0.5" />
+        </button>
 
-          <button
-            type="button"
-            onClick={() =>
-              window.scrollTo({
-                top: document.documentElement.scrollHeight,
-                behavior: "smooth",
-              })
-            }
-            className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-200/80 bg-white/95 text-sky-500 shadow-[0_8px_30px_rgba(15,23,42,0.12)] backdrop-blur-xl transition hover:translate-y-1 hover:border-sky-300 hover:bg-sky-600 hover:text-white"
-            aria-label="Scroll to bottom"
-          >
-            ↓
-          </button>
-        </div>
-      </div>
-    </>
-  );
+    </div>
+  )}
+</div>
+</>
+);
 }
+

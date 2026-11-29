@@ -70,14 +70,13 @@ const Footer = () => {
           </form>
         </div>
       </footer>
-      <hr className="text-gray-300" />
+      <hr className="text-gray-200 w-[80%] mx-auto" />
       {/* bottom */}
-      <div className="footer place-items-center sm:place-items-start sm:footer-horizontal text-base-content items-center w-[98%] mx-auto pt-6 pb-6 sm:pb-10">
+      <div className="footer place-items-center items-center text-base-content w-[98%] mx-auto pt-6 pb-6 sm:pb-10">
         <aside className="grid-flow-col items-center">
-          <img className="w-10 h-10" src="https://img.icons8.com/?size=100&id=sN8OKT5sSTJM&format=png&color=000000" alt="logo" />
-          <p className="text-gray-600">Copyright © {new Date().getFullYear()} - <span className="bg-linear-to-r from-blue-600 via-indigo-600 to-sky-600 bg-clip-text text-transparent">ScholarX</span>. All rights reserved.</p>
+          <p className="text-gray-600">Copyright © {new Date().getFullYear()} - <span className="bg-linear-to-r from-sky-600 via-blue-600 to-blue-600 bg-clip-text text-transparent">ScholarX</span>. All rights reserved.</p>
         </aside>
-        <nav className="grid-flow-col gap-2 place-self-center md:justify-self-end">
+        <nav className="grid-flow-col gap-2 place-self-center">
           <a className="shadow-md hover:-translate-y-0.5 hover:shadow-xl transition-all">
             <img className="w-7 h-7" src="https://img.icons8.com/?size=100&id=59780&format=png&color=000000" alt="Facebook" />
           </a>

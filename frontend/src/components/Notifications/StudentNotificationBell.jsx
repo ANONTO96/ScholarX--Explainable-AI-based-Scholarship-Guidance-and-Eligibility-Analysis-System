@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bell, CheckCheck, LoaderCircle } from "lucide-react";
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
@@ -24,6 +24,10 @@ export default function StudentNotificationBell() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const location = useLocation();
+
+const isDashboard = location.pathname.startsWith("/dashboard");
+
 
   const loadNotifications = useCallback(async () => {
     const token = localStorage.getItem("token");
@@ -62,11 +66,19 @@ export default function StudentNotificationBell() {
   }, []);
 
   useEffect(() => {
+  const timeoutId = window.setTimeout(() => {
     loadNotifications();
+  }, 0);
 
-    const intervalId = window.setInterval(loadNotifications, 30000);
-    return () => window.clearInterval(intervalId);
-  }, [loadNotifications]);
+  const intervalId = window.setInterval(() => {
+    loadNotifications();
+  }, 30000);
+
+  return () => {
+    window.clearTimeout(timeoutId);
+    window.clearInterval(intervalId);
+  };
+}, [loadNotifications]);
 
   const markRead = async (notificationId) => {
     const token = localStorage.getItem("token");
@@ -147,7 +159,11 @@ export default function StudentNotificationBell() {
         }}
         aria-label={`Notifications (${unreadCount} unread)`}
         aria-expanded={open}
-        className="relative rounded-full p-2 text-slate-600 transition hover:bg-slate-100"
+        className={`relative rounded-full p-2 ${
+    isDashboard
+      ? "text-slate-600 hover:bg-sky-100 hover:text-sky-600"
+      : "text-slate-900 hover:bg-white/90"
+  } transition`}
       >
         <Bell size={21} />
         {unreadCount > 0 && (

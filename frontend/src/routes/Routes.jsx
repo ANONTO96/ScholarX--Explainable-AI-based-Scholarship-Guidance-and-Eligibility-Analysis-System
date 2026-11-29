@@ -1,4 +1,6 @@
+
 import { createBrowserRouter } from "react-router";
+
 import Home from "../pages/Home";
 import Root from "../pages/Root";
 import ErrorPage from "../pages/ErrorPage";
@@ -21,16 +23,20 @@ import GeneralSupportFAQ from "../pages/GeneralSupportFAQ";
 import BookConsultation from "../pages/BookConsultation";
 import ReportIssue from "../pages/ReportIssues";
 import LearnMoreAboutScholarshipSearch from "../pages/LearnMoreAboutScholarshipSearch";
-import EligibilityAnalysis from "../pages/Dashboard/EligibilitiyAnalysis";
 import LearnMoreAboutEligibilityAnalysis from "../pages/LearnMoreAboutEligibilityAnalysis";
 import LearnMoreAboutWholeProcess from "../pages/LearnMoreAboutWholeProcess";
 import AboutUs from "../pages/AboutUs";
 import TermsOfService from "../pages/TermsOfService";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
-import Login from "../pages/Login";
-import Register from "../pages/Register";
 import UniversityDetails from "../pages/UniversityDetails";
 import OpportunityDetails from "../pages/OpportunityDetails";
+
+// Authentication
+import Login from "../pages/Login";
+import Register from "../pages/Register";
+import OAuthGoogleCallback from "../pages/OAuthGoogleCallback";
+
+// Dashboard
 import DashboardLayout from "../pages/Dashboard/DashboardLayout";
 import DashboardOverview from "../pages/Dashboard/DashboardOverview";
 import Profile from "../pages/Dashboard/Profile";
@@ -41,10 +47,13 @@ import Deadlines from "../pages/Dashboard/Deadlines";
 import Documents from "../pages/Dashboard/Documents";
 import Notifications from "../pages/Dashboard/Notifications";
 import Settings from "../pages/Dashboard/Settings";
-import OAuthGoogleCallback from "../pages/OAuthGoogleCallback";
+import EligibilityAnalysis from "../pages/Dashboard/EligibilitiyAnalysis";
+import EligibilityAnalysisPage from "../pages/Dashboard/EligibilityAnalysisPage";
 
-// Scholarship
+// Scholarships
 import AllScholarships from "../pages/AllScholarships";
+
+// Admin
 import AdminLayout from "../components/Admin/AdminLayout";
 import AdminOverview from "../pages/Admin/AdminOverview";
 import ManageScholarships from "../pages/Admin/Scholarships/ManageScholarships";
@@ -53,85 +62,112 @@ import EditScholarships from "../pages/Admin/Scholarships/EditScholarships";
 import CrawlerManagement from "../pages/Admin/CrawlerManagement";
 import AdminNotifications from "../pages/Admin/AdminNotifications";
 
+// Route Protection
 import ProtectedRoute from "../components/ProtectedRoute";
-import EligibilityAnalysisPage from "../pages/Dashboard/EligibilityAnalysisPage";
+
+// Shared Chatbot Layout
+import ChatbotLayout from "../components/Layouts/ChatbotLayout";
 
 export const router = createBrowserRouter([
+  // Shared Chatbot Layout
   {
-    path: "/",
-    Component: Root,
-    errorElement: <ErrorPage></ErrorPage>,
+    element: <ChatbotLayout />,
     children: [
-      { index: true, Component: Home },
+      // Public Website
       {
-        path: "learn-more-about-eligibility-analysis",
-        Component: LearnMoreAboutEligibilityAnalysis,
-      },
-      {
-        path: "learn-more-about-scholarship-search",
-        Component: LearnMoreAboutScholarshipSearch,
-      },
-      {
-        path: "learn-more-about-whole-process",
-        Component: LearnMoreAboutWholeProcess,
-      },
-      { path: "features", Component: Features },
-      { path: "countries", Component: AllCountries },
-      { path: "/countries/:slug", Component: CountryDetails },
-      { path: "scholarships", Component: AllScholarships },
-      // { path: "opportunities", Component: AllScholarships },
-      { path: ":type", Component: AllPrograms },
-      { path: "/programDetails/:slug", Component: ProgramDetails },
-      { path: "/universityDetails/:slug", Component: UniversityDetails },
-      { path: "/opportunityDetails/:slug", Component: OpportunityDetails },
-      { path: "pricing", Component: Pricing },
-      { path: "blog", Component: Blog },
-      { path: "FAQ", Component: FAQ },
-      { path: "support", Component: Support },
-      { path: "book-consultation", Component: BookConsultation },
-      { path: "report-issue", Component: ReportIssue },
-      { path: "admissionsFAQ", Component: AdmissionsFAQ },
-      { path: "scholarshipsFAQ", Component: ScholarshipsFAQ },
-      { path: "scholarXaiFAQ", Component: ScholarXAiFAQ },
-      { path: "studentVisaFAQ", Component: VisaFAQ },
-      { path: "account&BillingFAQ", Component: AccountBillingFAQ },
-      { path: "generalSupportFAQ", Component: GeneralSupportFAQ },
-      { path: "contact", Component: Contact },
-      { path: "about-us", Component: AboutUs },
-      { path: "privacy-policy", Component: PrivacyPolicy },
-      { path: "terms-of-service", Component: TermsOfService },
-    ],
-  },
-  { path: "logIn", Component: Login },
-  { path: "register", Component: Register },
-  { path: "oauth/google/callback", Component: OAuthGoogleCallback },
-
-  {
-    element: <ProtectedRoute />,
-    children: [
-      {
-        path: "dashboard",
-        element: <DashboardLayout />,
+        path: "/",
+        Component: Root,
+        errorElement: <ErrorPage />,
         children: [
-          { index: true, element: <DashboardOverview /> },
-          { path: "profile", element: <Profile /> },
-          { path: "matches", element: <Matches /> },
-          { path: "favorites", element: <Favorites /> },
-          { path: "applications", element: <Applications /> },
-          { path: "deadlines", element: <Deadlines /> },
-          { path: "documents", element: <Documents /> },
-          { path: "notifications", element: <Notifications /> },
-          { path: "eligibility-analysis", element: <EligibilityAnalysis /> },
+          { index: true, Component: Home },
+
           {
-            path: "eligibility-check/:scholarshipId",
-            element: <EligibilityAnalysisPage />,
-            errorElement: <ErrorPage />,
+            path: "learn-more-about-eligibility-analysis",
+            Component: LearnMoreAboutEligibilityAnalysis,
           },
-          { path: "settings", element: <Settings /> },
+          {
+            path: "learn-more-about-scholarship-search",
+            Component: LearnMoreAboutScholarshipSearch,
+          },
+          {
+            path: "learn-more-about-whole-process",
+            Component: LearnMoreAboutWholeProcess,
+          },
+
+          { path: "features", Component: Features },
+          { path: "countries", Component: AllCountries },
+          { path: "countries/:slug", Component: CountryDetails },
+          { path: "scholarships", Component: AllScholarships },
+
+          // Programs
+          { path: ":type", Component: AllPrograms },
+          { path: "programDetails/:slug", Component: ProgramDetails },
+          { path: "universityDetails/:slug", Component: UniversityDetails },
+          { path: "opportunityDetails/:slug", Component: OpportunityDetails },
+
+          // General Pages
+          { path: "pricing", Component: Pricing },
+          { path: "blog", Component: Blog },
+          { path: "FAQ", Component: FAQ },
+          { path: "support", Component: Support },
+          { path: "book-consultation", Component: BookConsultation },
+          { path: "report-issue", Component: ReportIssue },
+
+          // FAQs
+          { path: "admissionsFAQ", Component: AdmissionsFAQ },
+          { path: "scholarshipsFAQ", Component: ScholarshipsFAQ },
+          { path: "scholarXaiFAQ", Component: ScholarXAiFAQ },
+          { path: "studentVisaFAQ", Component: VisaFAQ },
+          { path: "account&BillingFAQ", Component: AccountBillingFAQ },
+          { path: "generalSupportFAQ", Component: GeneralSupportFAQ },
+
+          // Other Pages
+          { path: "contact", Component: Contact },
+          { path: "about-us", Component: AboutUs },
+          { path: "privacy-policy", Component: PrivacyPolicy },
+          { path: "terms-of-service", Component: TermsOfService },
+        ],
+      },
+
+      // Protected Student Dashboard
+      {
+        element: <ProtectedRoute />,
+        children: [
+          {
+            path: "dashboard",
+            element: <DashboardLayout />,
+            children: [
+              { index: true, element: <DashboardOverview /> },
+              { path: "profile", element: <Profile /> },
+              { path: "matches", element: <Matches /> },
+              { path: "favorites", element: <Favorites /> },
+              { path: "applications", element: <Applications /> },
+              { path: "deadlines", element: <Deadlines /> },
+              { path: "documents", element: <Documents /> },
+              { path: "notifications", element: <Notifications /> },
+              {
+                path: "eligibility-analysis",
+                element: <EligibilityAnalysis />,
+              },
+              {
+                path: "eligibility-check/:scholarshipId",
+                element: <EligibilityAnalysisPage />,
+                errorElement: <ErrorPage />,
+              },
+              { path: "settings", element: <Settings /> },
+            ],
+          },
         ],
       },
     ],
   },
+
+  // Authentication Pages (Outside of Chatbot Provider)
+  { path: "logIn", Component: Login },
+  { path: "register", Component: Register },
+  { path: "oauth/google/callback", Component: OAuthGoogleCallback },
+
+  // Protected Admin Dashboard (Without Chatbot)
   {
     element: <ProtectedRoute requiredRole="admin" />,
     children: [
