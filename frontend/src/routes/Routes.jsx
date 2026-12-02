@@ -1,4 +1,3 @@
-
 import { createBrowserRouter } from "react-router";
 
 import Home from "../pages/Home";
@@ -67,6 +66,7 @@ import ProtectedRoute from "../components/ProtectedRoute";
 
 // Shared Chatbot Layout
 import ChatbotLayout from "../components/Layouts/ChatbotLayout";
+import EligibilityCheckPage from "../pages/Dashboard/EligibilityCheckPage";
 
 export const router = createBrowserRouter([
   // Shared Chatbot Layout
@@ -149,6 +149,15 @@ export const router = createBrowserRouter([
                 path: "eligibility-analysis",
                 element: <EligibilityAnalysis />,
               },
+
+              // JSON opportunity eligibility analysis
+              {
+                path: "eligibility-check/opportunity/:slug",
+                element: <EligibilityCheckPage />,
+                errorElement: <ErrorPage />,
+              },
+
+              // Existing database scholarship eligibility analysis
               {
                 path: "eligibility-check/:scholarshipId",
                 element: <EligibilityAnalysisPage />,
