@@ -1,3 +1,4 @@
+
 import {
   AlertCircle,
   ArrowRight,
@@ -116,24 +117,6 @@ function FilterSelect({
 }
 
 /* ========================================================= */
-/* REQUIREMENT CATEGORY BADGE                                */
-/* ========================================================= */
-
-function RequirementCategoryBadge({ category }) {
-  return (
-    <span
-      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-        category === "mandatory"
-          ? "bg-sky-50 text-sky-600"
-          : "bg-violet-50 text-violet-600"
-      }`}
-    >
-      {category === "mandatory" ? "Mandatory" : "Preferred"}
-    </span>
-  );
-}
-
-/* ========================================================= */
 /* OPPORTUNITY CARD                                          */
 /* ========================================================= */
 
@@ -142,8 +125,6 @@ function OpportunityCard({
   isFavorite,
   onToggleFavorite,
 }) {
-  const [open, setOpen] = useState(false);
-
   const analysis = opportunity.analysis;
 
   const config = statusConfig[analysis?.status] || statusConfig.review;
@@ -158,105 +139,105 @@ function OpportunityCard({
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-xl">
-  {/* Favorite button - fixed to the top-right corner */}
-  <button
-    type="button"
-    onClick={() => onToggleFavorite(opportunity.id)}
-    aria-label={
-      isFavorite ? "Remove from favorites" : "Add to favorites"
-    }
-    aria-pressed={isFavorite}
-    title={isFavorite ? "Remove from favorites" : "Add to favorites"}
-    className={`absolute right-7 top-7 lg:top-6 z-10 flex h-10 w-10 items-center justify-center rounded-full border shadow-sm transition-all duration-200 hover:scale-110 ${
-      isFavorite
-        ? "border-rose-200 bg-rose-50 text-rose-500"
-        : "border-slate-200 bg-white text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500"
-    }`}
-  >
-    <Heart
-      className="h-5 w-5"
-      fill={isFavorite ? "currentColor" : "none"}
-    />
-  </button>
-
-  <div className="group p-5 lg:p-6">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-  {/* Scholarship information */}
-  <div className="flex min-w-0 gap-4">
-    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 transition-all duration-300 group-hover:bg-sky-600 group-hover:text-white sm:h-14 sm:w-14">
-      <Award size={26} />
-    </div>
-
-    <div className="min-w-0 flex-1">
-      <div className="flex flex-wrap items-center gap-2 pr-10">
-        {opportunity.category && (
-          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-500">
-            {opportunity.category}
-          </span>
-        )}
-
-        {opportunity.featured && (
-          <span className="rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-600">
-            Featured
-          </span>
-        )}
-      </div>
-
-      <h3 className="mt-2 wrap-break-word text-lg font-black leading-snug text-slate-950 sm:text-2xl">
-        {opportunity.title ||
-          opportunity.name ||
-          "Scholarship Opportunity"}
-      </h3>
-
-      <p className="mt-1 text-sm font-medium text-slate-500">
-        {opportunity.provider ||
-          opportunity.organization ||
-          "Scholarship Provider"}
-      </p>
-
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500">
-        <span className="inline-flex items-center gap-1.5">
-          <Globe2 size={14} />
-          {opportunity.country || "Country not specified"}
-        </span>
-
-        <span className="inline-flex items-center gap-1.5">
-          <GraduationCap size={14} />
-          {degree}
-        </span>
-
-        <span className="inline-flex items-center gap-1.5">
-          <Sparkles size={14} />
-          {opportunity.funding || "Funding not specified"}
-        </span>
-      </div>
-    </div>
-  </div>
-
-  {/* Fit score and eligibility status */}
-  <div className="flex shrink-0 items-center gap-4 border-t border-slate-100 pt-4 lg:mt-12 lg:flex-col lg:items-end lg:gap-3 lg:border-0 lg:pt-0">
-    <div className="flex items-center gap-3 lg:flex-col lg:gap-1.5">
-      <div
-        className={`flex h-14 w-14 items-center justify-center rounded-full border-4 ${config.badge}`}
+      {/* Favorite button */}
+      <button
+        type="button"
+        onClick={() => onToggleFavorite(opportunity.id)}
+        aria-label={
+          isFavorite ? "Remove from favorites" : "Add to favorites"
+        }
+        aria-pressed={isFavorite}
+        title={isFavorite ? "Remove from favorites" : "Add to favorites"}
+        className={`absolute right-7 top-7 z-10 flex h-10 w-10 items-center justify-center rounded-full border shadow-sm transition-all duration-200 hover:scale-110 lg:top-6 ${
+          isFavorite
+            ? "border-rose-200 bg-rose-50 text-rose-500"
+            : "border-slate-200 bg-white text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500"
+        }`}
       >
-        <span className={`text-sm font-black ${config.score}`}>
-          {Number.isFinite(score) ? score : 0}%
-        </span>
-      </div>
+        <Heart
+          className="h-5 w-5"
+          fill={isFavorite ? "currentColor" : "none"}
+        />
+      </button>
 
-      <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
-        Fit Score
-      </span>
-    </div>
+      <div className="group p-5 lg:p-6">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+          {/* Scholarship information */}
+          <div className="flex min-w-0 gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 transition-all duration-300 group-hover:bg-sky-600 group-hover:text-white sm:h-14 sm:w-14">
+              <Award size={26} />
+            </div>
 
-    <div
-      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold ${config.badge}`}
-    >
-      <StatusIcon size={14} />
-      {config.label}
-    </div>
-  </div>
-</div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 pr-10">
+                {opportunity.category && (
+                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-500">
+                    {opportunity.category}
+                  </span>
+                )}
+
+                {opportunity.featured && (
+                  <span className="rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-600">
+                    Featured
+                  </span>
+                )}
+              </div>
+
+              <h3 className="mt-2 wrap-break-word text-lg font-black leading-snug text-slate-950 sm:text-2xl">
+                {opportunity.title ||
+                  opportunity.name ||
+                  "Scholarship Opportunity"}
+              </h3>
+
+              <p className="mt-1 text-sm font-medium text-slate-500">
+                {opportunity.provider ||
+                  opportunity.organization ||
+                  "Scholarship Provider"}
+              </p>
+
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500">
+                <span className="inline-flex items-center gap-1.5">
+                  <Globe2 size={14} />
+                  {opportunity.country || "Country not specified"}
+                </span>
+
+                <span className="inline-flex items-center gap-1.5">
+                  <GraduationCap size={14} />
+                  {degree}
+                </span>
+
+                <span className="inline-flex items-center gap-1.5">
+                  <Sparkles size={14} />
+                  {opportunity.funding || "Funding not specified"}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Fit score and eligibility status */}
+          <div className="flex shrink-0 items-center gap-4 border-t border-slate-100 pt-4 lg:mt-12 lg:flex-col lg:items-end lg:gap-3 lg:border-0 lg:pt-0">
+            <div className="flex items-center gap-3 lg:flex-col lg:gap-1.5">
+              <div
+                className={`flex h-14 w-14 items-center justify-center rounded-full border-4 ${config.badge}`}
+              >
+                <span className={`text-sm font-black ${config.score}`}>
+                  {Number.isFinite(score) ? score : 0}%
+                </span>
+              </div>
+
+              <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                Fit Score
+              </span>
+            </div>
+
+            <div
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold ${config.badge}`}
+            >
+              <StatusIcon size={14} />
+              {config.label}
+            </div>
+          </div>
+        </div>
 
         <p className="mt-5 ml-2 max-w-3xl text-sm leading-6 text-slate-600">
           {config.description}
@@ -301,7 +282,9 @@ function OpportunityCard({
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-sky-100 bg-sky-50/60 p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-sky-700">Mandatory</span>
+              <span className="text-xs font-bold text-sky-700">
+                Mandatory
+              </span>
 
               <span className="text-sm font-black text-sky-700">
                 {analysis?.mandatoryPassedCount ?? 0}/
@@ -332,150 +315,20 @@ function OpportunityCard({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setOpen((value) => !value)}
+        {/* Navigate to individual eligibility analysis */}
+        <NavLink
+          to={`/dashboard/eligibility-check/opportunity/${opportunity.slug}`}
+          state={{ opportunity }}
           className="mt-5 flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:border-sky-200 hover:bg-sky-50/30"
         >
-          <span>
-            {open
-              ? "Hide requirement analysis"
-              : "See why you received this result"}
-          </span>
+          <span>See why you received this result</span>
 
           <ChevronDown
             size={18}
-            className={`transition-transform ${open ? "rotate-180" : ""}`}
+            className="-rotate-90"
           />
-        </button>
+        </NavLink>
       </div>
-
-      {open && (
-        <div className="border-t border-slate-100 bg-slate-50 p-6 sm:p-7">
-          <div className="mb-5">
-            <p className="text-sm font-bold uppercase tracking-wider text-sky-600">
-              Requirement breakdown
-            </p>
-
-            <h4 className="mt-1 text-xl font-black text-slate-950">
-              How your profile compares
-            </h4>
-
-            <p className="mt-2 max-w-2xl text-xs leading-5 text-slate-500">
-              Mandatory requirements determine eligibility. Preferred
-              requirements influence competitiveness without automatically
-              disqualifying you.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            {(analysis?.requirements ?? []).map((item, index) => {
-              const passed = item.type === "pass";
-              const failed = item.type === "fail";
-
-              const statusLabel = passed
-                ? "Passed"
-                : failed
-                  ? "Not met"
-                  : "Review";
-
-              return (
-                <div
-                  key={`${item.key}-${index}`}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl"
-                >
-                  <div className="flex gap-3">
-                    <div
-                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                        passed
-                          ? "bg-emerald-50 text-emerald-600"
-                          : failed
-                            ? "bg-rose-50 text-rose-600"
-                            : "bg-amber-50 text-amber-600"
-                      }`}
-                    >
-                      {passed ? (
-                        <CheckCircle2 size={16} />
-                      ) : failed ? (
-                        <XCircle size={16} />
-                      ) : (
-                        <AlertCircle size={16} />
-                      )}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-bold text-slate-900">
-                          {item.requirement}
-                        </p>
-
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                            passed
-                              ? "bg-emerald-50 text-emerald-600"
-                              : failed
-                                ? "bg-rose-50 text-rose-600"
-                                : "bg-amber-50 text-amber-600"
-                          }`}
-                        >
-                          {statusLabel}
-                        </span>
-
-                        <RequirementCategoryBadge category={item.category} />
-                      </div>
-
-                      <p className="mt-2 text-xs font-semibold leading-5 text-slate-700">
-                        {item.detail}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="mt-6 rounded-2xl border border-sky-100 bg-sky-50 p-5">
-            <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-sky-600 shadow-sm">
-                <Target size={18} />
-              </div>
-
-              <div>
-                <p className="text-sm font-black text-sky-900">
-                  How your score works
-                </p>
-
-                <p className="mt-1 text-xs leading-5 text-slate-600">
-                  The Scholarship Fit Score summarizes how closely your profile
-                  aligns with the opportunity's configured requirements.
-                  Mandatory criteria help determine eligibility, while preferred
-                  criteria provide additional information about your profile
-                  fit. Missing information may require verification. This score
-                  is not a probability of receiving a scholarship or a guarantee
-                  of an award.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {opportunity.website && (
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a
-                href={opportunity.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 rounded-xl border border-[#3A2C2C] bg-white px-5 py-3 text-sm font-bold text-slate-950 shadow-[2px_3px_0px_0px_#3A2C2C] transition hover:translate-y-0.5 hover:shadow-[1px_2px_0px_0px_#3A2C2C]"
-              >
-                View official opportunity
-                <ArrowRight
-                  size={16}
-                  className="transition-transform group-hover:translate-x-1"
-                />
-              </a>
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }
@@ -502,16 +355,16 @@ export default function EligibilityAnalysis() {
     ===================================================== */
 
   const {
-  profile,
-  profileReadiness,
-  profileCompletion,
-  eligibilityOpportunities: analyzedOpportunities,
-  matchStats,
+    profile,
+    profileReadiness,
+    profileCompletion,
+    eligibilityOpportunities: analyzedOpportunities,
+    matchStats,
 
-  // Favorites
-  toggleFavorite,
-  isFavorite,
-} = useDashboard();
+    // Favorites
+    toggleFavorite,
+    isFavorite,
+  } = useDashboard();
 
   const counts = {
     strong: matchStats?.strong ?? 0,
@@ -524,8 +377,6 @@ export default function EligibilityAnalysis() {
     Math.max(0, profileReadiness?.percentage ?? 0),
   );
 
-  // Use profile completion to determine whether the student
-  // has started entering scholarship-related information.
   const hasStartedProfile = (profileCompletion?.completed ?? 0) > 0;
 
   const isProfileIncomplete = hasStartedProfile && readinessPercentage < 100;
@@ -610,13 +461,13 @@ export default function EligibilityAnalysis() {
     return [...result].sort((a, b) => {
       if (sortBy === "score") {
         return (
-          (Number(b.analysis?.score) || 0) - (Number(a.analysis?.score) || 0)
+          (Number(b.analysis?.score) || 0) -
+          (Number(a.analysis?.score) || 0)
         );
       }
 
       if (sortBy === "deadline") {
         const first = new Date(a.deadline || "9999-12-31").getTime();
-
         const second = new Date(b.deadline || "9999-12-31").getTime();
 
         return first - second;
@@ -687,7 +538,7 @@ export default function EligibilityAnalysis() {
           <GraduationCap size={80} strokeWidth={1.2} />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-7xl px-3 pb-20 pt-10 sm:px-6 lg:px-8 ">
+        <div className="relative z-10 mx-auto max-w-7xl px-3 pb-20 pt-10 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-4xl text-center">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-100 px-5 py-2 text-sm font-semibold text-sky-600 shadow-sm">
               <Target size={16} />
@@ -1107,7 +958,9 @@ export default function EligibilityAnalysis() {
                   <SlidersHorizontal className="h-4 w-4" />
                   Filters
                   <ChevronDown
-                    className={`h-4 w-4 transition-transform ${showFilters ? "rotate-180" : ""}`}
+                    className={`h-4 w-4 transition-transform ${
+                      showFilters ? "rotate-180" : ""
+                    }`}
                   />
                 </button>
               </div>
@@ -1215,13 +1068,13 @@ export default function EligibilityAnalysis() {
             <div className="space-y-5">
               {filteredOpportunities.length > 0 ? (
                 filteredOpportunities.map((opportunity) => (
-  <OpportunityCard
-    key={opportunity.id}
-    opportunity={opportunity}
-    isFavorite={isFavorite(opportunity.id)}
-    onToggleFavorite={toggleFavorite}
-  />
-))
+                  <OpportunityCard
+                    key={opportunity.id}
+                    opportunity={opportunity}
+                    isFavorite={isFavorite(opportunity.id)}
+                    onToggleFavorite={toggleFavorite}
+                  />
+                ))
               ) : (
                 <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
                   <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-50 text-sky-500">
@@ -1280,8 +1133,8 @@ export default function EligibilityAnalysis() {
       </section>
 
       {/* =====================================================
-    CTA
-===================================================== */}
+                CTA
+            ===================================================== */}
 
       <section className="w-full bg-white px-3 pb-12 sm:px-6">
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-slate-950">

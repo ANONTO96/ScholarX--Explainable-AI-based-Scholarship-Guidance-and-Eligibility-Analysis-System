@@ -3,11 +3,15 @@ from datetime import timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from api.auth.dependencies import get_current_user
 from matching.engine import analyze_scholarship
 from database.connection import get_db_connection
+
+from datetime import datetime
+from uuid import uuid4
+
 
 
 router = APIRouter(
@@ -20,6 +24,16 @@ class AnalyzeScholarshipRequest(BaseModel):
     scholarship_id: int
     preferred_study_language: Optional[str] = None
 
+class JsonEligibilityHistoryRequest(BaseModel):
+    opportunity_id: str = Field(min_length=1, max_length=150)
+    opportunity_slug: str = Field(min_length=1, max_length=150)
+    opportunity_title: str = Field(min_length=1, max_length=255)
+
+    country: Optional[str] = None
+    program_name: Optional[str] = None
+
+    opportunity_snapshot: dict
+    analysis: dict
 
 @router.post("/analyze")
 def analyze_database_scholarship(
@@ -358,6 +372,244 @@ def get_eligibility_history(
         raise HTTPException(
             status_code=500,
             detail="Unable to retrieve eligibility history.",
+        ) from exc
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+
+        if connection is not None:
+            connection.close()
+
+# ============================================================
+# JSON OPPORTUNITY ANALYSIS HISTORY
+# Separate from the existing database scholarship history.
+# ============================================================
+
+from datetime import datetime, timezone, timedelta
+
+
+def format_json_history_datetime(value):
+    if not value:
+        return None
+
+    if isinstance(value, datetime):
+        # MySQL DATETIME values are stored in Bangladesh local time.
+        if value.tzinfo is None:
+            value = value.replace(
+                tzinfo=timezone(timedelta(hours=6))
+            )
+
+        return (
+            value.astimezone(timezone.utc)
+            .isoformat()
+            .replace("+00:00", "Z")
+        )
+
+    return str(value)
+
+@router.post("/json-history")
+def save_json_eligibility_history(
+    request: JsonEligibilityHistoryRequest,
+    current_user: dict = Depends(get_current_user),
+):
+    """
+    Save one JSON opportunity eligibility record per student.
+
+    First check: INSERT.
+    Subsequent checks for the same opportunity: UPDATE.
+    """
+
+    user_id = int(current_user["user_id"])
+
+    connection = None
+    cursor = None
+
+    try:
+        check_uuid = str(uuid4())
+
+        opportunity_snapshot = json.dumps(
+            request.opportunity_snapshot,
+            ensure_ascii=False,
+            default=str,
+        )
+
+        analysis_result = json.dumps(
+            request.analysis,
+            ensure_ascii=False,
+            default=str,
+        )
+
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            INSERT INTO json_eligibility_check_results (
+                check_uuid,
+                user_id,
+                opportunity_id,
+                opportunity_slug,
+                opportunity_title,
+                country,
+                program_name,
+                opportunity_snapshot,
+                analysis_result
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+
+            ON DUPLICATE KEY UPDATE
+                opportunity_slug = VALUES(opportunity_slug),
+                opportunity_title = VALUES(opportunity_title),
+                country = VALUES(country),
+                program_name = VALUES(program_name),
+                opportunity_snapshot = VALUES(opportunity_snapshot),
+                analysis_result = VALUES(analysis_result),
+                created_at = CURRENT_TIMESTAMP
+            """,
+            (
+                check_uuid,
+                user_id,
+                request.opportunity_id,
+                request.opportunity_slug,
+                request.opportunity_title,
+                request.country,
+                request.program_name,
+                opportunity_snapshot,
+                analysis_result,
+            ),
+        )
+
+        # Retrieve the existing or newly created UUID.
+        cursor.execute(
+            """
+            SELECT check_uuid
+            FROM json_eligibility_check_results
+            WHERE user_id = %s
+              AND opportunity_id = %s
+            LIMIT 1
+            """,
+            (user_id, request.opportunity_id),
+        )
+
+        saved_record = cursor.fetchone()
+
+        connection.commit()
+
+        return {
+            "success": True,
+            "message": "JSON eligibility analysis saved successfully.",
+            "check_uuid": saved_record[0] if saved_record else None,
+        }
+
+    except Exception as exc:
+        if connection is not None:
+            connection.rollback()
+
+        print(f"JSON eligibility history save failed: {exc}")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to save JSON eligibility analysis.",
+        ) from exc
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+
+        if connection is not None:
+            connection.close()
+
+@router.get("/json-history")
+def get_json_eligibility_history(
+    current_user: dict = Depends(get_current_user),
+):
+    """
+    Retrieve the authenticated student's JSON opportunity
+    eligibility analysis history.
+
+    This endpoint does not read or modify the existing
+    scholarship eligibility history tables.
+    """
+
+    user_id = int(current_user["user_id"])
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute(
+            """
+            SELECT
+    id,
+    check_uuid,
+    user_id,
+    opportunity_id,
+    opportunity_slug,
+    opportunity_title,
+    country,
+    program_name,
+    opportunity_snapshot,
+    analysis_result,
+    created_at
+FROM json_eligibility_check_results j
+WHERE user_id = %s
+  AND id = (
+      SELECT j2.id
+      FROM json_eligibility_check_results j2
+      WHERE j2.user_id = j.user_id
+        AND j2.opportunity_id = j.opportunity_id
+      ORDER BY j2.created_at DESC, j2.id DESC
+      LIMIT 1
+  )
+ORDER BY created_at DESC, id DESC
+            """,
+            (user_id,),
+        )
+
+        rows = cursor.fetchall()
+
+        history = []
+
+        for row in rows:
+            history.append({
+                "id": row["id"],
+                "check_uuid": row["check_uuid"],
+                "opportunity_id": row["opportunity_id"],
+                "opportunity_slug": row["opportunity_slug"],
+                "opportunity_title": row["opportunity_title"],
+                "country": row["country"],
+                "program_name": row["program_name"],
+
+                # Restore the saved JSON objects.
+                "opportunity": parse_json(
+                    row["opportunity_snapshot"]
+                ),
+
+                "analysis": parse_json(
+                    row["analysis_result"]
+                ),
+
+                "created_at": format_json_history_datetime(
+                    row["created_at"]
+                ),
+            })
+
+        return {
+            "success": True,
+            "total": len(history),
+            "history": history,
+        }
+
+    except Exception as exc:
+        print(f"JSON eligibility history retrieval failed: {exc}")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to retrieve JSON eligibility history.",
         ) from exc
 
     finally:
