@@ -379,7 +379,7 @@ const isDashboard = location.pathname.startsWith("/dashboard");
             <button
               type="button"
               onClick={closeChatbot}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 transition hover:bg-white/20"
+              className="flex cursor-pointer h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 transition hover:bg-white/20"
               aria-label="Close chatbot"
             >
               <X size={19} />
@@ -614,7 +614,7 @@ const isDashboard = location.pathname.startsWith("/dashboard");
                       handleSendMessage(question);
                     }}
                     className="
-  shrink-0 whitespace-nowrap
+  shrink-0 cursor-pointer whitespace-nowrap
   rounded-full border border-sky-100
   bg-sky-50/80 px-3.5 py-2
   text-[11px] font-medium text-sky-700
@@ -650,7 +650,7 @@ const isDashboard = location.pathname.startsWith("/dashboard");
   type="button"
   onClick={() => handleSendMessage()}
   disabled={!input.trim() || isTyping}
-  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-sky-500 to-sky-600 text-white shadow-md shadow-sky-200 transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40"
+  className="flex cursor-pointer h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-sky-500 to-sky-600 text-white shadow-md shadow-sky-200 transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40"
   aria-label="Send message"
 >
   <Send size={17} />

@@ -510,8 +510,8 @@ const LanguageQualificationsPanel = ({ apiBaseUrl }) => {
           <div><h2 className="font-bold text-slate-900">Language Qualifications</h2><p className="mt-1 text-xs leading-5 text-slate-500">Add language tests, certificates, proficiency levels, or native-language information.</p></div>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={addQualification} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Plus className="h-4 w-4" />Add qualification</button>
-          <button type="button" onClick={saveQualifications} disabled={saving || loading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-60">{saving ? "Saving…" : "Save languages"}</button>
+          <button type="button" onClick={addQualification} className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Plus className="h-4 w-4" />Add qualification</button>
+          <button type="button" onClick={saveQualifications} disabled={saving || loading} className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-60">{saving ? "Saving…" : "Save languages"}</button>
         </div>
       </div>
 
@@ -953,7 +953,7 @@ const Profile = () => {
           <button
             type="button"
             onClick={handleEditProfile}
-            className="flex w-fit items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+            className="flex cursor-pointer w-fit items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
           >
             <Edit3 className="h-4 w-4" />
             Edit Profile
@@ -1637,7 +1637,7 @@ const ProfileEditModal = ({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
+          className="rounded-xl cursor-pointer px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
         >
           Cancel
         </button>
@@ -1646,7 +1646,7 @@ const ProfileEditModal = ({
           type="button"
           onClick={onSave}
           disabled={saving}
-          className="rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 transition hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-xl cursor-pointer bg-sky-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 transition hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saving ? "Saving…" : "Save Changes"}
         </button>

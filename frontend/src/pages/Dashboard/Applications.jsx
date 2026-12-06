@@ -1846,6 +1846,7 @@ export default function Applications() {
                                 }}
                                 className="
                                     rounded-xl
+                                    cursor-pointer
                                     border
                                     border-slate-200
                                     bg-white
@@ -1866,6 +1867,7 @@ export default function Applications() {
                                 type="submit"
                                 className="
                                     inline-flex
+                                    cursor-pointer
                                     items-center
                                     justify-center
                                     gap-2
@@ -2252,6 +2254,7 @@ function EmptyApplications({
                     className="
                         mt-5
                         inline-flex
+                        cursor-pointer
                         items-center
                         gap-2
                         rounded-xl

@@ -631,7 +631,8 @@ function FavoriteCard({
 
 
                         <NavLink
-                            to={`/dashboard/eligibility-analysis`}
+                            to={`/dashboard/eligibility-check/opportunity/${opportunity.slug}`}
+          state={{ opportunity }}
                             className="
                                 inline-flex
                                 items-center
@@ -669,6 +670,7 @@ function FavoriteCard({
                             }
                             className="
                                 inline-flex
+                                cursor-pointer
                                 h-10
                                 w-10
                                 shrink-0

@@ -317,7 +317,7 @@ export default function BookConsultation() {
                                                     onClick={() =>
                                                         setConsultationType(item.id)
                                                     }
-                                                    className={`group rounded-2xl border p-5 text-left transition-all duration-200 ${active
+                                                    className={`group cursor-pointer rounded-2xl border p-5 text-left transition-all duration-200 ${active
                                                         ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-500/10"
                                                         : "border-slate-200 bg-white hover:border-indigo-200 hover:bg-slate-50"
                                                         }`}
@@ -479,7 +479,7 @@ export default function BookConsultation() {
                                                         onClick={() =>
                                                             setSelectedDate(item.date)
                                                         }
-                                                        className={`rounded-2xl border px-2 py-4 text-center transition ${active
+                                                        className={`rounded-2xl cursor-pointer border px-2 py-4 text-center transition ${active
                                                             ? "border-indigo-600 bg-indigo-600 text-white shadow-lg shadow-indigo-500/20"
                                                             : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
                                                             }`}
@@ -518,7 +518,7 @@ export default function BookConsultation() {
                                                         onClick={() =>
                                                             setSelectedTime(time)
                                                         }
-                                                        className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${active
+                                                        className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${active
                                                             ? "border-indigo-600 bg-indigo-50 text-indigo-700"
                                                             : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-600"
                                                             }`}
@@ -622,7 +622,7 @@ export default function BookConsultation() {
                                         {/* Submit */}
                                         <button
                                             type="submit"
-                                            className="group flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-4 font-bold text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-700"
+                                            className="group cursor-pointer flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-4 font-bold text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-700"
                                         >
                                             Confirm Consultation
                                             <ArrowRight
@@ -665,7 +665,7 @@ export default function BookConsultation() {
                 href="https://wa.me/8801XXXXXXXXX"
                 target="_blank"
   rel="noopener noreferrer"
-                className="group/link mt-3 inline-flex items-center gap-1 text-sm font-bold text-sky-300 transition-all hover:gap-2 hover:text-sky-200"
+                className="group/link mt-3 inline-flex items-center gap-1 text-sm font-bold text-sky-400 transition-all hover:gap-2 hover:text-indigo-400"
             >
                 Chat on WhatsApp
 

@@ -148,7 +148,7 @@ function OpportunityCard({
         }
         aria-pressed={isFavorite}
         title={isFavorite ? "Remove from favorites" : "Add to favorites"}
-        className={`absolute right-7 top-7 z-10 flex h-10 w-10 items-center justify-center rounded-full border shadow-sm transition-all duration-200 hover:scale-110 lg:top-6 ${
+        className={`absolute cursor-pointer right-7 top-7 z-10 flex h-10 w-10 items-center justify-center rounded-full border shadow-sm transition-all duration-200 hover:scale-110 lg:top-6 ${
           isFavorite
             ? "border-rose-200 bg-rose-50 text-rose-500"
             : "border-slate-200 bg-white text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500"

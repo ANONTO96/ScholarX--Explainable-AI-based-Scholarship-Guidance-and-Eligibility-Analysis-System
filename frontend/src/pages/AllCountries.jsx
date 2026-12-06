@@ -616,7 +616,7 @@ export default function AllCountries() {
                                         </p>
                                     </div>
 
-                                    <button className="mt-6 w-full rounded-2xl bg-white py-4 font-semibold text-blue-700 transition hover:scale-102">
+                                    <button className="mt-6 cursor-pointer w-full rounded-2xl bg-white py-4 font-semibold text-blue-700 transition hover:scale-102">
 
                                         Start Conversation
 
@@ -662,7 +662,7 @@ export default function AllCountries() {
                                     </p>
 
                                     <button
-                                        type="button" onClick={openChatbot} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-sky-400 px-6 py-3 font-semibold text-white transition hover:scale-104">
+                                        type="button" onClick={openChatbot} className="mt-6 cursor-pointer inline-flex items-center gap-2 rounded-xl bg-sky-400 px-6 py-3 font-semibold text-white transition hover:scale-104">
 
                                         Ask AI Assistant
 

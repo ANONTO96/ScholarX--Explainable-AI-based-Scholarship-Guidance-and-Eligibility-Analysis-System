@@ -108,7 +108,7 @@ export default function ReusableFAQ({
 
                   {/* Arrow */}
                   <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                    className={`flex cursor-pointer h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
                       open
                         ? "bg-sky-100 text-sky-600"
                         : "bg-slate-100 text-slate-400 group-hover:bg-sky-50 group-hover:text-sky-500"
@@ -214,7 +214,7 @@ duration-300">
                                 </span>
                             </NavLink>
 
-                            <button type="button" onClick={openChatbot} className="rounded-xl border border-white/30 bg-white/10 px-6 py-3 font-semibold backdrop-blur hover:-translate-y-1
+                            <button type="button" onClick={openChatbot} className="rounded-xl cursor-pointer border border-white/30 bg-white/10 px-6 py-3 font-semibold backdrop-blur hover:-translate-y-1
 hover:shadow-xl
 active:translate-y-0
 transition-all

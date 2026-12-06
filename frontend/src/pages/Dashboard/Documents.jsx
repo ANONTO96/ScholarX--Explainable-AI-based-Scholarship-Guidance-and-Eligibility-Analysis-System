@@ -547,6 +547,7 @@ function DocumentCard({
                                     }
                                     className="
                                         inline-flex
+                                        cursor-pointer
                                         h-9
                                         items-center
                                         gap-1.5
@@ -575,6 +576,7 @@ function DocumentCard({
                                     }
                                     className="
                                         inline-flex
+                                        cursor-pointer
                                         h-9
                                         items-center
                                         gap-1.5
@@ -600,6 +602,7 @@ function DocumentCard({
                                     }
                                     className="
                                         inline-flex
+                                        cursor-pointer
                                         h-9
                                         items-center
                                         gap-1.5
@@ -628,6 +631,7 @@ function DocumentCard({
                                     }
                                     className="
                                         inline-flex
+                                        cursor-pointer
                                         h-9
                                         items-center
                                         gap-1.5

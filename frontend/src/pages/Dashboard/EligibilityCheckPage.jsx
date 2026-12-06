@@ -270,7 +270,7 @@ function RequirementCard({ item }) {
 
   return (
     <article className="rounded-xl border border-slate-200 bg-white p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <div className="mt-0.5">
             <StatusIcon status={status} />
