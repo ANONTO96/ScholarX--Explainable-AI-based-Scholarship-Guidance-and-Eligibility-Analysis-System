@@ -236,7 +236,7 @@ const Support = () => {
               <div
                 key={item.title}
                 onClick={() => handleActionClick(item)}
-                className={`group cursor-pointer rounded-3xl border border-slate-200 bg-white p-6 shadow-lg transition duration-300 hover:-translate-y-2 hover:shadow-2xl ${item.borderColor}`}
+                className={`group rounded-3xl border border-slate-200 bg-white p-6 shadow-lg transition duration-300 hover:-translate-y-2 hover:shadow-2xl ${item.borderColor}`}
               >
 
                 <div
@@ -254,7 +254,7 @@ group-hover:rotate-3`}
                   {item.description}
                 </p>
 
-                <button className="mt-6 flex items-center gap-2 font-semibold text-blue-600">
+                <button className="mt-6 cursor-pointer flex items-center gap-2 font-semibold text-blue-600">
 
                   Learn More
 
@@ -301,7 +301,7 @@ group-hover:rotate-3`}
               return (
                 <div
                   key={item.title}
-                  className={`group cursor-pointer rounded-3xl border border-slate-200 bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl ${item.borderColor}`}
+                  className={`group rounded-3xl border border-slate-200 bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl ${item.borderColor}`}
                 >
 
                   <div
@@ -511,7 +511,7 @@ group-hover:rotate-3 ${item.color}`}
                     </p>
                   </div>
 
-                  <button className="mt-6 w-full rounded-2xl bg-white py-4 font-semibold text-blue-700 transition hover:scale-102">
+                  <button className="mt-6 cursor-pointer w-full rounded-2xl bg-white py-4 font-semibold text-blue-700 transition hover:scale-102">
 
                     Start Conversation
 
@@ -557,7 +557,7 @@ group-hover:rotate-3 ${item.color}`}
                   </p>
 
                   <button
-                    type="button" onClick={openChatbot} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-sky-400 px-6 py-3 font-semibold text-white transition hover:scale-104">
+                    type="button" onClick={openChatbot} className="mt-6 cursor-pointer inline-flex items-center gap-2 rounded-xl bg-sky-400 px-6 py-3 font-semibold text-white transition hover:scale-104">
 
                     Ask AI Assistant
 

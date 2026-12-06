@@ -77,7 +77,7 @@ duration-300">
                                 </span>
                             </NavLink>
 
-                            <button type="button" onClick={openChatbot} className="rounded-xl border border-white/30 bg-white/10 px-6 py-3 font-semibold backdrop-blur hover:-translate-y-1
+                            <button type="button" onClick={openChatbot} className="rounded-xl cursor-pointer border border-white/30 bg-white/10 px-6 py-3 font-semibold backdrop-blur hover:-translate-y-1
 hover:shadow-xl
 active:translate-y-0
 transition-all
@@ -149,7 +149,7 @@ duration-300">
                                 className="w-full rounded-xl border border-slate-300 p-4 outline-none transition focus:border-sky-600"
                             ></textarea>
 
-                            <button className="inline-flex group items-center gap-2 rounded-xl bg-blue-600 px-7 py-3 font-semibold text-white transition hover:scale-104 hover:bg-blue-700">
+                            <button className="inline-flex cursor-pointer group items-center gap-2 rounded-xl bg-blue-600 px-7 py-3 font-semibold text-white transition hover:scale-104 hover:bg-blue-700">
                                 Send Message
                                 <ArrowRight className="group-hover:translate-x-1 transition-transform" size={18} />
                             </button>
@@ -172,29 +172,30 @@ duration-300">
 
                             {/* Phone */}
 
-                            <div className="group rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
-                                <div className="flex items-start gap-4">
+<a
+    href="tel:+88017XXXXXXXX"
+    className="group block rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg"
+>
+    <div className="flex items-start gap-4">
+        <div className="rounded-xl bg-primary/10 p-3">
+            <PhoneCall className="text-primary" size={22} />
+        </div>
 
-                                    <div className="rounded-xl bg-primary/10 p-3">
-                                        <PhoneCall className="text-primary" size={22} />
-                                    </div>
+        <div>
+            <p className="text-sm text-slate-500">
+                Call Us
+            </p>
 
-                                    <div>
-                                        <p className="text-sm text-slate-500">
-                                            Call Us
-                                        </p>
+            <h4 className="mt-1 text-lg font-semibold">
+                +880 17XXXXXXXX
+            </h4>
 
-                                        <h4 className="mt-1 font-semibold text-lg">
-                                            +880 17XXXXXXXX
-                                        </h4>
-
-                                        <p className="mt-2 text-sm text-slate-500">
-                                            Sun - Thu • 9:00 AM - 6:00 PM
-                                        </p>
-                                    </div>
-
-                                </div>
-                            </div>
+            <p className="mt-2 text-sm text-slate-500">
+                Sun - Thu • 9:00 AM - 6:00 PM
+            </p>
+        </div>
+    </div>
+</a>
 
                             {/* WhatsApp */}
 
@@ -226,55 +227,59 @@ duration-300">
 
                             {/* Email */}
 
-                            <div className="group rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-red-300 hover:shadow-lg">
-                                <div className="flex items-start gap-4">
+<a
+    href="mailto:contact@myscholarx.com"
+    className="group block rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-red-300 hover:shadow-lg"
+>
+    <div className="flex items-start gap-4">
+        <div className="rounded-xl bg-red-100 p-3">
+            <Mail className="text-red-500" size={22} />
+        </div>
 
-                                    <div className="rounded-xl bg-red-100 p-3">
-                                        <Mail className="text-red-500" size={22} />
-                                    </div>
+        <div>
+            <p className="text-sm text-slate-500">
+                Email Us
+            </p>
 
-                                    <div>
-                                        <p className="text-sm text-slate-500">
-                                            Email Us
-                                        </p>
+            <h4 className="mt-1 text-lg font-semibold">
+                contact@myscholarx.com
+            </h4>
 
-                                        <h4 className="mt-1 font-semibold text-lg">
-                                            contact@myscholarx.com
-                                        </h4>
-
-                                        <p className="mt-2 text-sm text-slate-500">
-                                            We'll respond within 24 hours
-                                        </p>
-                                    </div>
-
-                                </div>
-                            </div>
+            <p className="mt-2 text-sm text-slate-500">
+                We'll respond within 24 hours
+            </p>
+        </div>
+    </div>
+</a>
 
                             {/* Office */}
 
-                            <div className="group rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-lg">
-                                <div className="flex items-start gap-4">
+<a
+    href="https://www.google.com/maps/search/?api=1&query=Mirpur%2C%20Dhaka%2C%20Bangladesh"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="group block rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-lg"
+>
+    <div className="flex items-start gap-4">
+        <div className="rounded-xl bg-sky-100 p-3">
+            <MapPin className="text-sky-600" size={22} />
+        </div>
 
-                                    <div className="rounded-xl bg-sky-100 p-3">
-                                        <MapPin className="text-sky-600" size={22} />
-                                    </div>
+        <div>
+            <p className="text-sm text-slate-500">
+                Office
+            </p>
 
-                                    <div>
-                                        <p className="text-sm text-slate-500">
-                                            Office
-                                        </p>
+            <h4 className="mt-1 text-lg font-semibold">
+                Mirpur,Dhaka, Bangladesh
+            </h4>
 
-                                        <h4 className="mt-1 font-semibold text-lg">
-                                            Dhaka, Bangladesh
-                                        </h4>
-
-                                        <p className="mt-2 text-sm text-slate-500">
-                                            Available for in-person consultations
-                                        </p>
-                                    </div>
-
-                                </div>
-                            </div>
+            <p className="mt-2 text-sm text-slate-500">
+                Available for in-person consultations
+            </p>
+        </div>
+    </div>
+</a>
 
                         </div>
 

@@ -242,7 +242,7 @@ const smallArticles = articlesToShow.slice(1);
                   />
                 </div>
 
-                <button className="flex h-16 items-center justify-center gap-2 bg-linear-to-r from-blue-600 to-indigo-600 px-8 font-semibold text-white transition hover:opacity-90">
+                <button className="flex cursor-pointer h-16 items-center justify-center gap-2 bg-linear-to-r from-blue-600 to-indigo-600 px-8 font-semibold text-white transition hover:opacity-90">
                   Search
                   <ArrowRight size={18} />
                 </button>
@@ -260,7 +260,7 @@ const smallArticles = articlesToShow.slice(1);
                 {popularSearches.map((item) => (
                   <button
                     key={item}
-                    className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-600 transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:bg-blue-600 hover:text-white hover:shadow-lg"
+                    className="rounded-full cursor-pointer border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-600 transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:bg-blue-600 hover:text-white hover:shadow-lg"
                   >
                     {item}
                   </button>
@@ -308,7 +308,7 @@ const smallArticles = articlesToShow.slice(1);
                 ].map((article, index) => (
                   <div
                     key={index}
-                    className="flex items-center justify-between rounded-2xl bg-slate-50 p-4 transition hover:bg-blue-50"
+                    className="flex cursor-pointer items-center justify-between rounded-2xl bg-slate-50 p-4 transition hover:bg-blue-50"
                   >
                     <div className="flex items-center gap-3">
                       <div className="rounded-xl bg-blue-100 p-2">
@@ -339,7 +339,7 @@ const smallArticles = articlesToShow.slice(1);
 
               {/* Bottom Badge for new articles */}
 
-              <div className="mt-8 rounded-2xl bg-linear-to-r from-blue-600 to-indigo-600 p-5 text-white">
+              <div className="mt-8 cursor-pointer rounded-2xl bg-linear-to-r from-blue-600 to-indigo-600 p-5 text-white">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-blue-100">
@@ -617,7 +617,7 @@ group-hover:shadow-lg group-hover:bg-sky-600">
 
               <div className="mt-6 flex flex-wrap gap-4">
 
-                <button className="flex items-center gap-2 rounded-2xl bg-linear-to-r from-blue-600 to-indigo-600 px-8 py-4 font-semibold text-white hover:-translate-y-1
+                <button className="flex cursor-pointer items-center gap-2 rounded-2xl bg-linear-to-r from-blue-600 to-indigo-600 px-8 py-4 font-semibold text-white hover:-translate-y-1
 
 hover:shadow-xl
 
@@ -635,7 +635,7 @@ duration-300">
 
 
 
-                <button className="flex items-center gap-2 rounded-2xl border border-slate-200 px-7 py-4 font-semibold text-slate-700 hover:-translate-y-1
+                <button className="flex cursor-pointer items-center gap-2 rounded-2xl border border-slate-200 px-7 py-4 font-semibold text-slate-700 hover:-translate-y-1
 
 hover:shadow-xl
 
@@ -767,7 +767,7 @@ duration-300 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-500">
                     {article.readTime}
                   </span>
 
-                  <button className="flex items-center gap-2 font-semibold text-blue-600 transition hover:gap-3">
+                  <button className="flex cursor-pointer items-center gap-2 font-semibold text-blue-600 transition hover:gap-3">
                     Read
                     <ArrowRight size={16} />
                   </button>
@@ -776,7 +776,7 @@ duration-300 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-500">
             ))}
           </div>
 
-          <button className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-100 px-5 py-2 text-sm font-semibold text-sky-600 transition hover:bg-blue-600 hover:text-white">
+          <button className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-blue-200 bg-blue-100 px-5 py-2 text-sm font-semibold text-sky-600 transition hover:bg-blue-600 hover:text-white">
             View All Articles
             <ArrowRight size={18} />
           </button>

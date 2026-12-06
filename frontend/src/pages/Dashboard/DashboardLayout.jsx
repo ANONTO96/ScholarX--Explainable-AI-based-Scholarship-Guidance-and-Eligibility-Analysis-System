@@ -104,6 +104,7 @@ const DashboardContent = ({
 }) => {
   const navigate = useNavigate();
   const { openChatbot } = useChatbot();
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -250,7 +251,7 @@ const DashboardContent = ({
             <button
               type="button"
               onClick={openChatbot}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-bold text-sky-600 transition hover:bg-sky-50"
+              className="mt-4 cursor-pointer flex w-full items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-bold text-sky-600 transition hover:bg-sky-50"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Ask ScholarX
@@ -307,10 +308,10 @@ const DashboardContent = ({
 
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => setShowLogoutModal(true)}
               aria-label="Logout"
               title="Logout"
-              className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-500"
+              className="rounded-lg cursor-pointer p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-500"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -399,6 +400,60 @@ const DashboardContent = ({
           <House className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" />
         </NavLink>
       </div>
+
+      {/* Logout Confirmation Modal */}
+{showLogoutModal && (
+  <div
+    className="fixed inset-0 z-100 flex items-center justify-center bg-slate-950/50 px-4 backdrop-blur-sm"
+    onClick={() => setShowLogoutModal(false)}
+  >
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/60 bg-white p-7 shadow-2xl shadow-slate-900/20 animate-in fade-in zoom-in-95 duration-200"
+    >
+      {/* Decorative Background */}
+      <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-red-100/70 blur-3xl" />
+
+      {/* Icon */}
+      <div className="relative mb-6 flex justify-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 ring-8 ring-red-50/50">
+          <LogOut className="h-7 w-7 text-red-500" />
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="relative text-center">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+          Ready to leave?
+        </h2>
+
+        <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-slate-500">
+          Are you sure you want to log out of your ScholarX account?
+          You'll need to sign in again to continue your scholarship journey.
+        </p>
+      </div>
+
+      {/* Actions */}
+      <div className="relative mt-8 flex flex-col-reverse gap-3 sm:flex-row">
+        <button
+          type="button"
+          onClick={() => setShowLogoutModal(false)}
+          className="flex-1 cursor-pointer rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+        >
+          No, Stay Here
+        </button>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex-1 cursor-pointer rounded-xl bg-red-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-red-200 transition-all duration-200 hover:-translate-y-0.5 hover:bg-red-600 hover:shadow-red-300"
+        >
+          Yes, Log Out
+        </button>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 };

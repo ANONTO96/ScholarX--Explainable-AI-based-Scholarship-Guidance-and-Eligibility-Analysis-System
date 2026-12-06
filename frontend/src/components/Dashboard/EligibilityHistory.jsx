@@ -528,7 +528,7 @@ function JsonEligibilityCard({
           <button
             type="button"
             onClick={onToggle}
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition-all hover:bg-slate-50 hover:border-slate-400 hover:scale-103 cursor-pointer"
           >
             {expanded ? "Hide details" : "View details"}
 
@@ -1076,7 +1076,7 @@ function EligibilityHistory({ search = "" }) {
             <button
               type="button"
               onClick={toggleAll}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition-all hover:bg-gray-100 hover:border-gray-400 hover:scale-103 cursor-pointer"
             >
               {allExpanded ? "Collapse all" : "Expand all"}
             </button>
@@ -1086,7 +1086,7 @@ function EligibilityHistory({ search = "" }) {
             type="button"
             onClick={fetchHistory}
             disabled={refreshing}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition-all hover:bg-gray-100 hover:border-gray-400 cursor-pointer hover:scale-103 disabled:opacity-50"
           >
             <RefreshCw
               size={16}
@@ -1226,7 +1226,7 @@ function EligibilityHistory({ search = "" }) {
                         <button
                           type="button"
                           onClick={() => toggleExpanded(checkUuid)}
-                          className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                          className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition-all hover:bg-slate-50 hover:border-slate-400 cursor-pointer hover:scale-103"
                         >
                           {isExpanded ? "Hide details" : "View details"}
 

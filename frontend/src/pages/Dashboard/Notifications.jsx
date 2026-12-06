@@ -81,8 +81,9 @@ const Notifications = () => {
   }, []);
 
   useEffect(() => {
-    fetchNotifications();
-  }, [fetchNotifications]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  fetchNotifications();
+}, [fetchNotifications]);
 
   const unreadCount = notifications.filter(
     (notification) => notification.unread
@@ -157,9 +158,9 @@ const Notifications = () => {
   };
 
   const handleRetry = () => {
-    setLoading(true);
-    fetchNotifications();
-  };
+  setLoading(true);
+  fetchNotifications();
+};
 
   const getNotificationIcon = (type) => {
     switch (type) {
@@ -201,7 +202,7 @@ const Notifications = () => {
             type="button"
             onClick={handleRetry}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:scale-103 hover:border-slate-300 disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -212,7 +213,7 @@ const Notifications = () => {
               type="button"
               onClick={markAllNotificationsRead}
               disabled={updating}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-sky-200 bg-white px-4 py-2.5 text-xs font-bold text-sky-600 transition hover:bg-sky-50 disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-sky-200 bg-white px-4 py-2.5 text-xs font-bold text-sky-600 transition hover:bg-sky-50 disabled:opacity-50"
             >
               <CheckCheck className="h-4 w-4" />
               {updating ? "Updating..." : "Mark all as read"}
@@ -227,7 +228,7 @@ const Notifications = () => {
           <button
             type="button"
             onClick={handleRetry}
-            className="inline-flex items-center gap-2 font-semibold"
+            className="inline-flex cursor-pointer items-center gap-2 font-semibold"
           >
             <RefreshCw className="h-4 w-4" />
             Retry
@@ -275,7 +276,7 @@ const Notifications = () => {
             <button
               type="button"
               onClick={() => setFilter("all")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+              className={`rounded-lg cursor-pointer px-3 py-1.5 text-xs font-semibold ${
                 filter === "all"
                   ? "bg-white text-slate-800 shadow-sm"
                   : "text-slate-500 hover:text-slate-700"
@@ -287,7 +288,7 @@ const Notifications = () => {
             <button
               type="button"
               onClick={() => setFilter("unread")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+              className={`rounded-lg cursor-pointer px-3 py-1.5 text-xs font-semibold ${
                 filter === "unread"
                   ? "bg-white text-slate-800 shadow-sm"
                   : "text-slate-500 hover:text-slate-700"
@@ -332,7 +333,7 @@ const Notifications = () => {
               <button
                 type="button"
                 onClick={() => setFilter("all")}
-                className="mt-5 rounded-xl bg-sky-50 px-4 py-2.5 text-xs font-bold text-sky-600"
+                className="mt-5 cursor-pointer rounded-xl bg-sky-50 px-4 py-2.5 text-xs font-bold text-sky-600"
               >
                 View all notifications
               </button>

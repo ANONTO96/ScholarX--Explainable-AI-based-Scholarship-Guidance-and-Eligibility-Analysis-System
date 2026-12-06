@@ -159,7 +159,7 @@ const isDashboard = location.pathname.startsWith("/dashboard");
         }}
         aria-label={`Notifications (${unreadCount} unread)`}
         aria-expanded={open}
-        className={`relative rounded-full p-2 ${
+        className={`relative cursor-pointer rounded-full p-2 ${
     isDashboard
       ? "text-slate-600 hover:bg-sky-100 hover:text-sky-600"
       : "text-slate-900 hover:bg-white/90"
@@ -187,7 +187,7 @@ const isDashboard = location.pathname.startsWith("/dashboard");
               type="button"
               onClick={markAllRead}
               disabled={loading || unreadCount === 0}
-              className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 disabled:opacity-40"
+              className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-sky-700 disabled:opacity-40"
             >
               <CheckCheck size={14} />
               Mark all read
