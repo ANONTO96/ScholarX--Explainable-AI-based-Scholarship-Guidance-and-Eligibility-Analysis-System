@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import DocumentMatchingLevel from "./DocumentMatchingLevel";
 import LanguageProficiencyMatching from "./LanguageProficiencyMatching";
@@ -14,6 +13,9 @@ import {
   XCircle,
   ClipboardList,
   GraduationCap,
+  Info,
+  ExternalLink,
+  Globe,
 } from "lucide-react";
 
 const API_BASE_URL = (
@@ -68,8 +70,7 @@ function formatDate(value) {
   if (!value) return "Date unavailable";
 
   const normalizedValue =
-    typeof value === "string" &&
-    !/(Z|[+-]\d{2}:\d{2})$/i.test(value)
+    typeof value === "string" && !/(Z|[+-]\d{2}:\d{2})$/i.test(value)
       ? `${value}Z`
       : value;
 
@@ -93,16 +94,11 @@ function getLanguageMatching(item) {
 
 function getSavedDocumentResult(item) {
   const summary = item?.summary || {};
-  const raw =
-    summary.document_matching || summary.document_readiness || null;
+  const raw = summary.document_matching || summary.document_readiness || null;
 
-  const savedDocuments = Array.isArray(item?.documents)
-    ? item.documents
-    : [];
+  const savedDocuments = Array.isArray(item?.documents) ? item.documents : [];
 
-  const unreliableIds = [
-    "b9543954-3999-45f6-a9ab-6ba1c85af882",
-  ];
+  const unreliableIds = ["b9543954-3999-45f6-a9ab-6ba1c85af882"];
 
   if (unreliableIds.includes(item?.check_uuid)) return null;
   if (!raw && savedDocuments.length === 0) return null;
@@ -127,22 +123,19 @@ function getSavedDocumentResult(item) {
         document.document_max_score ??
         document.max_score ??
         0,
-      percentage:
-        document.percentage ?? document.document_percentage ?? null,
+      percentage: document.percentage ?? document.document_percentage ?? null,
     })),
     percentage: raw?.percentage ?? raw?.matching_percentage ?? null,
     score: raw?.score ?? raw?.points_earned ?? null,
-    maximum_score:
-      raw?.maximum_score ?? raw?.points_possible ?? null,
+    maximum_score: raw?.maximum_score ?? raw?.points_possible ?? null,
     matched_documents:
       raw?.matched_documents ??
-      savedDocuments.filter((doc) =>
-        ["matched", "met"].includes(doc.status)
-      ).length,
+      savedDocuments.filter((doc) => ["matched", "met"].includes(doc.status))
+        .length,
     missing_documents:
       raw?.missing_documents ??
       savedDocuments.filter((doc) =>
-        ["missing", "not_met"].includes(doc.status)
+        ["missing", "not_met"].includes(doc.status),
       ).length,
   };
 }
@@ -157,9 +150,7 @@ function getSavedEligibilityResult(item) {
       ? summary.requirements
       : [];
 
-  const results = Array.isArray(raw.results)
-    ? raw.results
-    : savedRequirements;
+  const results = Array.isArray(raw.results) ? raw.results : savedRequirements;
 
   const scoreSummary = summary.eligibility_score || {};
 
@@ -183,10 +174,8 @@ function getSavedEligibilityResult(item) {
         requirement.requirement_name ||
         requirement.name ||
         "Requirement",
-      required_value:
-        requirement.required_value ?? requirement.rule_value,
-      student_value:
-        requirement.student_value ?? requirement.actual_value,
+      required_value: requirement.required_value ?? requirement.rule_value,
+      student_value: requirement.student_value ?? requirement.actual_value,
     })),
     percentage:
       raw.percentage ??
@@ -194,8 +183,7 @@ function getSavedEligibilityResult(item) {
       scoreSummary.percentage ??
       scoreSummary.score ??
       null,
-    points_earned:
-      raw.points_earned ?? scoreSummary.points_earned ?? null,
+    points_earned: raw.points_earned ?? scoreSummary.points_earned ?? null,
     points_possible:
       raw.points_possible ?? scoreSummary.points_possible ?? null,
   };
@@ -269,9 +257,7 @@ function getRequirementStatusDetails(requirement) {
     };
   }
 
-  if (
-    ["fail", "failed", "not_met", "not_eligible"].includes(normalized)
-  ) {
+  if (["fail", "failed", "not_met", "not_eligible"].includes(normalized)) {
     return {
       label: "Not met",
       icon: XCircle,
@@ -349,11 +335,7 @@ function flattenOpportunityFields(value, path = "", output = []) {
     }
 
     value.forEach((item, index) => {
-      flattenOpportunityFields(
-        item,
-        `${path} ${index + 1}`,
-        output
-      );
+      flattenOpportunityFields(item, `${path} ${index + 1}`, output);
     });
 
     return output;
@@ -371,7 +353,7 @@ function flattenOpportunityFields(value, path = "", output = []) {
       flattenOpportunityFields(
         nestedValue,
         path ? `${path}.${key}` : key,
-        output
+        output,
       );
     });
 
@@ -380,12 +362,7 @@ function flattenOpportunityFields(value, path = "", output = []) {
 
   output.push({
     key: path,
-    value:
-      typeof value === "boolean"
-        ? value
-          ? "Yes"
-          : "No"
-        : String(value),
+    value: typeof value === "boolean" ? (value ? "Yes" : "No") : String(value),
   });
 
   return output;
@@ -405,8 +382,8 @@ function OpportunitySnapshotDetails({ opportunity }) {
 
   const remainingFields = Object.fromEntries(
     Object.entries(opportunity).filter(
-      ([key]) => !excludedFields.includes(key.toLowerCase())
-    )
+      ([key]) => !excludedFields.includes(key.toLowerCase()),
+    ),
   );
 
   const details = flattenOpportunityFields(remainingFields);
@@ -475,7 +452,8 @@ function JsonEligibilityCard({
 
   const reviewCount =
     analysis.reviewCount ??
-    requirements.filter((requirement) => requirement.status === "review").length;
+    requirements.filter((requirement) => requirement.status === "review")
+      .length;
 
   const failedCount =
     analysis.failedCount ??
@@ -509,9 +487,7 @@ function JsonEligibilityCard({
 
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm text-gray-500">
               <span>
-                {item.country ||
-                  opportunity.country ||
-                  "Country unavailable"}
+                {item.country || opportunity.country || "Country unavailable"}
               </span>
 
               <span>
@@ -534,9 +510,7 @@ function JsonEligibilityCard({
 
             <ChevronDown
               size={17}
-              className={`transition-transform ${
-                expanded ? "rotate-180" : ""
-              }`}
+              className={`transition-transform ${expanded ? "rotate-180" : ""}`}
             />
           </button>
         </div>
@@ -603,15 +577,6 @@ function JsonEligibilityCard({
       {/* JSON-specific expandable details */}
       {expanded && (
         <div className="space-y-5 border-t border-sky-100 bg-slate-50/70 p-5 md:p-6">
-          <section>
-            <h3 className="flex items-center gap-2 text-sm font-bold text-slate-800">
-              <GraduationCap size={17} className="text-sky-600" />
-              Opportunity information
-            </h3>
-
-            <OpportunitySnapshotDetails opportunity={opportunity} />
-          </section>
-
           {/* Requirement breakdown dropdown */}
           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
             <button
@@ -646,128 +611,131 @@ function JsonEligibilityCard({
             {requirementsExpanded && (
               <div className="border-t border-slate-200 p-4">
                 <div className="mb-4 flex flex-wrap gap-2">
-  <span className="rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-600">
-    Mandatory:{" "}
-    {
-      requirements.filter(
-        (item) => item.category === "mandatory"
-      ).length
-    }
-  </span>
+                  <span className="rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-600">
+                    Mandatory:{" "}
+                    {
+                      requirements.filter(
+                        (item) => item.category === "mandatory",
+                      ).length
+                    }
+                  </span>
 
-  <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-600">
-    Preferred:{" "}
-    {
-      requirements.filter(
-        (item) => item.category === "preferred"
-      ).length
-    }
-  </span>
-</div>
+                  <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-600">
+                    Preferred:{" "}
+                    {
+                      requirements.filter(
+                        (item) => item.category === "preferred",
+                      ).length
+                    }
+                  </span>
+                </div>
 
                 {requirements.length > 0 ? (
                   <div className="space-y-2">
                     {requirements.map((requirement, index) => {
-  const requirementStatus = getRequirementStatusDetails(requirement);
+                      const requirementStatus =
+                        getRequirementStatusDetails(requirement);
 
-  const RequirementIcon = requirementStatus.icon;
+                      const RequirementIcon = requirementStatus.icon;
 
-  const category = getRequirementCategoryDetails(
-    requirement.category
-  );
+                      const category = getRequirementCategoryDetails(
+                        requirement.category,
+                      );
 
-  return (
-    <div
-      key={requirement.key || requirement.id || index}
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl"
-    >
-      <div className="flex items-start gap-3">
-        {/* Status icon */}
-        <div
-          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${requirementStatus.iconBox}`}
-        >
-          <RequirementIcon size={16} />
-        </div>
+                      return (
+                        <div
+                          key={requirement.key || requirement.id || index}
+                          className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl"
+                        >
+                          <div className="flex items-start gap-3">
+                            {/* Status icon */}
+                            <div
+                              className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${requirementStatus.iconBox}`}
+                            >
+                              <RequirementIcon size={16} />
+                            </div>
 
-        <div className="min-w-0 flex-1">
-          {/* Requirement title and badges */}
-          <div className="flex flex-wrap items-center gap-2">
-            <h4 className="font-bold text-slate-900">
-              {requirement.label ||
-                requirement.requirement ||
-                requirement.rule_type ||
-                "Requirement"}
-            </h4>
+                            <div className="min-w-0 flex-1">
+                              {/* Requirement title and badges */}
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h4 className="font-bold text-slate-900">
+                                  {requirement.label ||
+                                    requirement.requirement ||
+                                    requirement.rule_type ||
+                                    "Requirement"}
+                                </h4>
 
-            <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${requirementStatus.color}`}
-            >
-              {requirementStatus.label}
-            </span>
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${requirementStatus.color}`}
+                                >
+                                  {requirementStatus.label}
+                                </span>
 
-            {requirement.category && (
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${category.color}`}
-              >
-                {category.label}
-              </span>
-            )}
-          </div>
+                                {requirement.category && (
+                                  <span
+                                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${category.color}`}
+                                  >
+                                    {category.label}
+                                  </span>
+                                )}
+                              </div>
 
-          {/* Requirement explanation */}
-          {requirement.detail &&
-            requirement.detail !== requirement.label && (
-              <p className="mt-2 text-xs font-semibold leading-5 text-slate-700">
-                {requirement.detail}
-              </p>
-            )}
+                              {/* Requirement explanation */}
+                              {requirement.detail &&
+                                requirement.detail !== requirement.label && (
+                                  <p className="mt-2 text-xs font-semibold leading-5 text-slate-700">
+                                    {requirement.detail}
+                                  </p>
+                                )}
 
-          {/* Reference */}
-          {requirement.key && (
-            <p className="mt-2 text-[11px] text-slate-400">
-              Reference: {requirement.key}
-            </p>
-          )}
+                              {/* Reference */}
+                              {requirement.key && (
+                                <p className="mt-2 text-[11px] text-slate-400">
+                                  Reference: {requirement.key}
+                                </p>
+                              )}
 
-          {/* Additional requirement metadata */}
-<div className="mt-3 flex flex-wrap items-center gap-2">
- {/* Requirement type */}
-{requirement.type && (
-  <span
-    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${requirementStatus.color}`}
-  >
-    {formatRequirementCategory(requirement.type)}
-  </span>
-)}
+                              {/* Additional requirement metadata */}
+                              <div className="mt-3 flex flex-wrap items-center gap-2">
+                                {/* Requirement type */}
+                                {requirement.type && (
+                                  <span
+                                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${requirementStatus.color}`}
+                                  >
+                                    {formatRequirementCategory(
+                                      requirement.type,
+                                    )}
+                                  </span>
+                                )}
 
-  {/* Weight */}
-  {requirement.weight !== undefined &&
-    requirement.weight !== null && (
-      <span className="rounded-md border border-sky-100 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-700">
-        Weight: {requirement.weight}
-      </span>
-    )}
+                                {/* Weight */}
+                                {requirement.weight !== undefined &&
+                                  requirement.weight !== null && (
+                                    <span className="rounded-md border border-sky-100 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-700">
+                                      Weight: {requirement.weight}
+                                    </span>
+                                  )}
 
-  {/* Score contribution */}
-  {requirement.affectsScore !== undefined && (
-    <span
-      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-        requirement.affectsScore
-          ? "bg-blue-50 text-blue-600"
-          : "bg-slate-100 text-slate-500"
-      }`}
-    >
-      {requirement.affectsScore
-        ? "Affects score"
-        : "Informational"}
-    </span>
-  )}
-</div>
-        </div>
-      </div>
-    </div>
-  );
-})}
+                                {/* Score contribution */}
+                                {requirement.affectsScore !== undefined && (
+                                  <span
+                                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                                      requirement.affectsScore
+                                        ? "bg-blue-50 text-blue-600"
+                                        : "bg-slate-100 text-slate-500"
+                                    }`}
+                                  >
+                                    {requirement.affectsScore
+                                      ? "Affects score"
+                                      : "Informational"}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 ) : (
                   <p className="py-5 text-center text-sm text-slate-500">
@@ -778,15 +746,116 @@ function JsonEligibilityCard({
             )}
           </section>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-              Analysis reference
-            </p>
+          <section>
+            <h3 className="flex items-center gap-2 text-sm font-bold text-slate-800">
+              <GraduationCap size={17} className="text-sky-600" />
+              Opportunity information
+            </h3>
 
-            <p className="mt-1 break-all font-mono text-xs text-slate-600">
-              {item.check_uuid || "Unavailable"}
-            </p>
-          </div>
+            <OpportunitySnapshotDetails opportunity={opportunity} />
+          </section>
+
+          
+
+{/* Scholarship Links */}
+<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+  {/* Official Website */}
+  {opportunity?.website && (
+    <a
+      href={opportunity.website}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex items-center gap-3 rounded-xl border border-sky-100 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md"
+    >
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600 transition group-hover:bg-sky-100">
+        <Globe size={19} />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <h4 className="text-sm font-bold text-slate-800">
+          Official Website
+        </h4>
+        <p className="mt-0.5 text-xs text-slate-500">
+          View scholarship information
+        </p>
+      </div>
+
+      <ExternalLink
+        size={15}
+        className="shrink-0 text-slate-400 transition group-hover:text-sky-600"
+      />
+    </a>
+  )}
+
+  {/* Application Portal */}
+  {opportunity?.applicationUrl ? (
+    <a
+      href={opportunity.applicationUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex items-center gap-3 rounded-xl border border-blue-100 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
+    >
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-100">
+        <ExternalLink size={19} />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <h4 className="text-sm font-bold text-slate-800">
+          Apply Now
+        </h4>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Open application portal
+        </p>
+      </div>
+
+      <ExternalLink
+        size={15}
+        className="shrink-0 text-slate-400 transition group-hover:text-blue-600"
+      />
+    </a>
+  ) : (
+    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-200/70 text-slate-500">
+        <Info size={19} />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <h4 className="text-sm font-bold text-slate-700">
+          Application Portal
+        </h4>
+        <p className="mt-0.5 text-xs leading-5 text-slate-500">
+          No direct application link is currently available.
+          Follow the official application instructions below.
+        </p>
+      </div>
+    </div>
+  )}
+</div>
+
+{/* Application Information - Always Visible */}
+<div className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-4">
+  <div className="flex items-start gap-3">
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+      <Info size={18} />
+    </div>
+
+    <div className="min-w-0 flex-1">
+      <h4 className="text-sm font-bold text-amber-900">
+        Application Information
+      </h4>
+
+      <p className="mt-1 text-xs leading-5 text-amber-800">
+        {opportunity?.applicationNote ||
+          (opportunity?.applicationUrl
+            ? "Use the official application portal above and follow the scholarship provider's instructions for eligibility, required documents, and submission deadlines."
+            : "A direct application link and detailed application instructions are not currently available. Please visit the official scholarship website to verify the application process, eligibility requirements, and current deadlines before applying.")}
+      </p>
+    </div>
+  </div>
+</div>
+
+
         </div>
       )}
     </article>
@@ -865,7 +934,7 @@ function EligibilityHistory({ search = "" }) {
     return searchableFields.some((field) =>
       String(field ?? "")
         .toLowerCase()
-        .includes(normalizedSearch)
+        .includes(normalizedSearch),
     );
   });
 
@@ -895,13 +964,13 @@ function EligibilityHistory({ search = "" }) {
 
     if (!databaseResponse.ok) {
       throw new Error(
-        `Unable to load scholarship history. Server returned ${databaseResponse.status}.`
+        `Unable to load scholarship history. Server returned ${databaseResponse.status}.`,
       );
     }
 
     if (!jsonResponse.ok) {
       throw new Error(
-        `Unable to load JSON eligibility history. Server returned ${jsonResponse.status}.`
+        `Unable to load JSON eligibility history. Server returned ${jsonResponse.status}.`,
       );
     }
 
@@ -921,15 +990,13 @@ function EligibilityHistory({ search = "" }) {
     const jsonRecords = Array.isArray(jsonData?.history)
       ? jsonData.history.map((item) => {
           const opportunity = parseStoredJson(
-            item.opportunity ??
-              item.opportunity_snapshot,
-            {}
+            item.opportunity ?? item.opportunity_snapshot,
+            {},
           );
 
           const analysis = parseStoredJson(
-            item.analysis ??
-              item.analysis_result,
-            {}
+            item.analysis ?? item.analysis_result,
+            {},
           );
 
           return {
@@ -941,10 +1008,7 @@ function EligibilityHistory({ search = "" }) {
         })
       : [];
 
-    const combinedRecords = [
-      ...databaseRecords,
-      ...jsonRecords,
-    ];
+    const combinedRecords = [...databaseRecords, ...jsonRecords];
 
     combinedRecords.sort((a, b) => {
       const dateA = new Date(a.created_at || 0).getTime();
@@ -1023,7 +1087,7 @@ function EligibilityHistory({ search = "" }) {
   const allExpanded =
     filteredHistory.length > 0 &&
     filteredHistory.every((item, index) =>
-      Boolean(expandedItems[getHistoryKey(item, index)])
+      Boolean(expandedItems[getHistoryKey(item, index)]),
     );
 
   const toggleAll = () => {
@@ -1035,7 +1099,7 @@ function EligibilityHistory({ search = "" }) {
         filteredHistory.map((item, index) => [
           getHistoryKey(item, index),
           shouldExpand,
-        ])
+        ]),
       ),
     }));
   };
@@ -1088,11 +1152,7 @@ function EligibilityHistory({ search = "" }) {
             disabled={refreshing}
             className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition-all hover:bg-gray-100 hover:border-gray-400 cursor-pointer hover:scale-103 disabled:opacity-50"
           >
-            <RefreshCw
-              size={16}
-              className={refreshing ? "animate-spin" : ""}
-            />
-
+            <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
             Refresh
           </button>
         </div>
@@ -1119,8 +1179,8 @@ function EligibilityHistory({ search = "" }) {
               </h3>
 
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-                You haven't saved any scholarship eligibility checks yet.
-                Run an eligibility analysis to see your results here.
+                You haven't saved any scholarship eligibility checks yet. Run an
+                eligibility analysis to see your results here.
               </p>
             </div>
           )}
@@ -1137,8 +1197,8 @@ function EligibilityHistory({ search = "" }) {
               </h3>
 
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-                We couldn't find any saved eligibility checks matching
-                "{search}". Try another scholarship name, country, or program.
+                We couldn't find any saved eligibility checks matching "{search}
+                ". Try another scholarship name, country, or program.
               </p>
             </div>
           )}
@@ -1159,11 +1219,9 @@ function EligibilityHistory({ search = "" }) {
                       expanded={isExpanded}
                       onToggle={() => toggleExpanded(checkUuid)}
                       requirementsExpanded={Boolean(
-                        expandedRequirements[checkUuid]
+                        expandedRequirements[checkUuid],
                       )}
-                      onToggleRequirements={() =>
-                        toggleRequirements(checkUuid)
-                      }
+                      onToggleRequirements={() => toggleRequirements(checkUuid)}
                     />
                   );
                 }
@@ -1171,17 +1229,14 @@ function EligibilityHistory({ search = "" }) {
                 // Existing database scholarship history card.
                 const summary = item.summary || {};
 
-                const documentMatchingResult =
-                  getSavedDocumentResult(item);
+                const documentMatchingResult = getSavedDocumentResult(item);
 
-                const languageMatchingResult =
-                  getLanguageMatching(item);
+                const languageMatchingResult = getLanguageMatching(item);
 
                 const eligibilityMatchingResult =
                   getSavedEligibilityResult(item);
 
-                const recommendations =
-                  getSavedRecommendations(item);
+                const recommendations = getSavedRecommendations(item);
 
                 return (
                   <div
@@ -1211,9 +1266,7 @@ function EligibilityHistory({ search = "" }) {
                           </h2>
 
                           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm text-gray-500">
-                            <span>
-                              {item.country || "Country unavailable"}
-                            </span>
+                            <span>{item.country || "Country unavailable"}</span>
 
                             <span>
                               Program: {item.program_name || "Not specified"}
@@ -1252,7 +1305,7 @@ function EligibilityHistory({ search = "" }) {
                               {formatPercentage(
                                 summary.matching_score_summary?.percentage ??
                                   summary.overall_matching_score ??
-                                  summary.matching_score_summary?.score
+                                  summary.matching_score_summary?.score,
                               )}
                             </span>
 
@@ -1287,7 +1340,7 @@ function EligibilityHistory({ search = "" }) {
 
                             <span className="mt-3 text-xl font-black tabular-nums text-sky-800 sm:text-2xl">
                               {formatPercentage(
-                                documentMatchingResult?.percentage
+                                documentMatchingResult?.percentage,
                               )}
                             </span>
 
@@ -1313,7 +1366,7 @@ function EligibilityHistory({ search = "" }) {
 
                             <span className="mt-3 text-xl font-black tabular-nums text-violet-800 sm:text-2xl">
                               {formatPercentage(
-                                languageMatchingResult?.percentage
+                                languageMatchingResult?.percentage,
                               )}
                             </span>
 
@@ -1344,7 +1397,7 @@ function EligibilityHistory({ search = "" }) {
 
                             <span className="mt-3 text-xl font-black tabular-nums text-emerald-800 sm:text-2xl">
                               {formatPercentage(
-                                eligibilityMatchingResult?.percentage
+                                eligibilityMatchingResult?.percentage,
                               )}
                             </span>
 
@@ -1366,9 +1419,7 @@ function EligibilityHistory({ search = "" }) {
                       <div className="space-y-6 border-t border-sky-100 bg-slate-50/70 p-5 md:p-6">
                         <DocumentMatchingLevel
                           scholarshipId={
-                            item.scholarship_id ??
-                            item.scholarshipId ??
-                            null
+                            item.scholarship_id ?? item.scholarshipId ?? null
                           }
                           initialResult={documentMatchingResult}
                         />

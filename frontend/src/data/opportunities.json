@@ -82,7 +82,9 @@
         }
       ]
     },
-    "website": "https://www.daad.de",
+    "website": "https://www.daad-bangladesh.org/en/find-funding/scholarship-database/",
+    "applicationUrl": null,
+    "applicationNote": "DAAD offers multiple scholarship programmes rather than one universal application route. Search the official scholarship database for the selected programme and follow its individual application instructions.",
     "image": "/images/opportunities/daad.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -186,7 +188,9 @@
         }
       ]
     },
-    "website": "https://www.daad.de",
+    "website": "https://www.daad.de/en/information-services-for-higher-education-institutions/further-information-on-daad-programmes/epos/",
+    "applicationUrl": null,
+    "applicationNote": "Applicants must select an eligible EPOS postgraduate course and follow that course's individual application procedure and deadline. There is no single universal EPOS application portal.",
     "image": "/images/opportunities/daad-epos.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -290,7 +294,9 @@
         }
       ]
     },
-    "website": "https://www.daad.de",
+    "website": "https://www.daad.de/en/studying-in-germany/scholarships/daad-funding-programmes/helmut-schmidt-programme/",
+    "applicationUrl": null,
+    "applicationNote": "Applicants must apply to an eligible participating master's programme under the Helmut-Schmidt Programme. Follow the application instructions and deadline published for the selected course.",
     "image": "/images/opportunities/helmut-schmidt.jpg",
     "featured": false,
     "status": "Upcoming",
@@ -391,7 +397,9 @@
         }
       ]
     },
-    "website": "https://www.chevening.org",
+    "website": "https://www.chevening.org/scholarship/bangladesh/",
+    "applicationUrl": null,
+    "applicationNote": "Applications are submitted through Chevening's official online application system when the application window is open. Check the Bangladesh page for current application dates and instructions.",
     "image": "/images/opportunities/chevening.jpg",
     "featured": true,
     "status": "Open",
@@ -532,7 +540,9 @@
         }
       ]
     },
-    "website": "https://cscuk.fcdo.gov.uk",
+    "website": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
+    "applicationUrl": null,
+    "applicationNote": "Applicants must apply through CSC Central and also apply through an approved national nominating agency or eligible nominator. The CSC does not accept direct applications without the required nomination.",
     "image": "/images/opportunities/commonwealth.jpg",
     "featured": true,
     "status": "Open",
@@ -656,7 +666,9 @@
         }
       ]
     },
-    "website": "https://cscuk.fcdo.gov.uk",
+    "website": "https://cscuk.fcdo.gov.uk/shared",
+    "applicationUrl": null,
+    "applicationNote": "Applicants must apply for an approved master's course at a participating UK university and follow that university's recruitment procedure. The scholarship application is also submitted through the CSC's official CSC Central system.",
     "image": "/images/opportunities/commonwealth-shared.jpg",
     "featured": false,
     "status": "Upcoming",
@@ -754,7 +766,9 @@
         }
       ]
     },
-    "website": "https://foreign.fulbrightonline.org",
+    "website": "https://foreign.fulbrightonline.org/about/foreign-student-program?country=bangladesh",
+    "applicationUrl": null,
+    "applicationNote": "For Bangladesh, applications are administered through the U.S. Embassy in Dhaka. Follow the current Bangladesh-specific Fulbright Foreign Student Program announcement and its application instructions.",
     "image": "/images/opportunities/fulbright.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -864,7 +878,9 @@
         }
       ]
     },
-    "website": "https://www.australiaawards.gov.au",
+    "website": "https://www.dfat.gov.au/people-to-people/australia-awards/participating-countries/bangladesh-information-for-intake",
+    "applicationUrl": "https://oasis.dfat.gov.au/",
+    "applicationNote": "Bangladeshi applicants must follow the current Bangladesh country profile, including its eligibility conditions, priority fields and application requirements. Online applications are submitted through OASIS.",
     "image": "/images/opportunities/australia-awards.jpg",
     "featured": true,
     "status": "Closed",
@@ -956,7 +972,9 @@
         }
       ]
     },
-    "website": "https://www.studyinjapan.go.jp",
+    "website": "https://www.bd.emb-japan.go.jp/itpr_en/scholarshipnotice.html",
+    "applicationUrl": null,
+    "applicationNote": "For the Embassy Recommendation route in Bangladesh, applications are submitted according to the instructions of the Embassy of Japan and the Ministry of Education, Bangladesh. University Recommendation follows a separate process.",
     "image": "/images/opportunities/mext.jpg",
     "featured": true,
     "status": "Closed",
@@ -1050,7 +1068,9 @@
         }
       ]
     },
-    "website": "https://www.studyinkorea.go.kr",
+    "website": "https://www.studyinkorea.go.kr/",
+    "applicationUrl": null,
+    "applicationNote": "Applicants must follow the current GKS guidelines and apply through the applicable Embassy Track or University Track. The submission method and application system depend on the degree level and recruitment year. Bangladesh applicants should also check the Korean Embassy's official announcements.",
     "image": "/images/opportunities/gks.jpg",
     "featured": true,
     "status": "Open",
@@ -1144,7 +1164,9 @@
         }
       ]
     },
-    "website": "https://www.campuschina.org",
+    "website": "https://www.campuschina.org/",
+    "applicationUrl": null,
+    "applicationNote": "Applicants must follow the instructions for their applicable Chinese Government Scholarship category and application route. Depending on the route, applications may be handled through the Chinese Embassy, a designated agency or a participating university.",
     "image": "/images/opportunities/csc.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -1238,7 +1260,9 @@
         }
       ]
     },
-    "website": "https://studyinitaly.esteri.it",
+    "website": "https://www.esteri.it/en/servizi-opportunita/opportunita/borse-di-studio/per-cittadini-stranieri/borsestudio_stranieri/",
+    "applicationUrl": "https://studyinitaly.esteri.it/",
+    "applicationNote": "Applicants must submit their scholarship application through the official Study in Italy portal. Check the current annual call and eligible-country list before applying. University admission is a separate process.",
     "image": "/images/opportunities/maeci.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -1341,7 +1365,9 @@
         }
       ]
     },
-    "website": "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program",
+    "website": "https://www.campusfrance.org/en/the-france-excellence-eiffel-scholarship-program",
+    "applicationUrl": null,
+    "applicationNote": "Students cannot submit applications directly. Applicants must contact a French higher education institution, obtain its support and have the institution submit the application through the dedicated Campus France system.",
     "image": "/images/opportunities/eiffel.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -1435,7 +1461,9 @@
         }
       ]
     },
-    "website": "https://si.se/en/apply/scholarships/",
+    "website": "https://si.se/en/apply/scholarships/si-scholarship-for-global-professionals/",
+    "applicationUrl": null,
+    "applicationNote": "Applicants must first apply for eligible master's programmes through University Admissions in Sweden. The SI scholarship application is submitted separately during the designated scholarship application period. Bangladesh is included in the published eligible-country list; check the current annual call for exact requirements.",
     "image": "/images/opportunities/si-scholarship.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -1526,7 +1554,9 @@
         }
       ]
     },
-    "website": "https://hea.ie/policy/internationalisation/government-of-ireland-international-education-scholarship/",
+    "website": "https://hea.ie/policy/internationalisation/goi-ies/",
+    "applicationUrl": null,
+    "applicationNote": "Applicants must first obtain a conditional or final admission offer from an eligible Irish higher education institution. The scholarship application is then submitted through the HEA's designated application portal when the annual call opens. Check the HEA page for the current application link.",
     "image": "/images/opportunities/goi-ies.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -1627,7 +1657,9 @@
         }
       ]
     },
-    "website": "https://www.manaaki.govt.nz",
+    "website": "https://www.nzscholarships.govt.nz/check-eligible-countries/",
+    "applicationUrl": null,
+    "applicationNote": "Manaaki scholarships are restricted to citizens of currently eligible countries. Bangladesh is not included in the published eligible-country list, so Bangladeshi citizens are currently not eligible for this scholarship. Check the official country list before applying.",
     "image": "/images/opportunities/manaaki.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -1719,7 +1751,9 @@
         }
       ]
     },
-    "website": "https://studyindenmark.dk",
+    "website": "https://studyindenmark.dk/study-options/scholarships",
+    "applicationUrl": null,
+    "applicationNote": "Danish Government scholarships are administered by individual Danish universities. Applicants must apply for an eligible full-degree programme and follow the university's own scholarship and admission procedures. Scholarship availability, selection and funding vary by institution.",
     "image": "/images/opportunities/denmark-government.jpg",
     "featured": false,
     "status": "Upcoming",
@@ -1810,6 +1844,8 @@
       ]
     },
     "website": "https://www.studyinnl.org/finances/nl-scholarship",
+    "applicationUrl": null,
+    "applicationNote": "The NL Scholarship is administered through participating Dutch higher education institutions. Applicants must apply to an eligible bachelor's or master's programme and follow the institution's scholarship application procedure. Studielink may be required for programme admission, but it is not a universal NL Scholarship application portal.",
     "image": "/images/opportunities/nl-scholarship.jpg",
     "featured": false,
     "status": "Upcoming",
@@ -1903,6 +1939,8 @@
       ]
     },
     "website": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters",
+    "applicationUrl": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
+    "applicationNote": "Applicants must select an Erasmus Mundus Joint Master from the official catalogue and apply directly to the institution or consortium running that programme. Application deadlines and scholarship procedures vary by programme.",
     "image": "/images/opportunities/erasmus.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -2004,7 +2042,9 @@
         }
       ]
     },
-    "website": "https://www.rhodeshouse.ox.ac.uk",
+    "website": "https://www.rhodeshouse.ox.ac.uk/scholarships/applications/",
+    "applicationUrl": null,
+    "applicationNote": "Applicants must first check their eligibility and identify an applicable Rhodes constituency. The Rhodes Trust currently reports that Global Rhodes Scholarships are suspended. Bangladesh is not listed as a current standalone constituency, so Bangladeshi applicants should verify whether an alternative eligible route exists before treating this scholarship as available.",
     "image": "/images/opportunities/rhodes.jpg",
     "featured": true,
     "status": "Open",
@@ -2105,7 +2145,9 @@
         }
       ]
     },
-    "website": "https://www.gatescambridge.org",
+    "website": "https://www.gatescambridge.org/",
+    "applicationUrl": null,
+    "applicationNote": "Applicants must apply for an eligible postgraduate course at the University of Cambridge and indicate their interest in Gates Cambridge funding within the Cambridge graduate application. Scholarship consideration is handled through the university's graduate admissions process; there is no separate standalone scholarship application portal.",
     "image": "/images/opportunities/gates-cambridge.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -2196,7 +2238,9 @@
         }
       ]
     },
-    "website": "https://www.ox.ac.uk/clarendon",
+    "website": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon",
+    "applicationUrl": null,
+    "applicationNote": "There is no separate Clarendon scholarship application. Applicants are automatically considered when they submit an eligible Oxford graduate course application by the relevant December or January funding deadline. The exact deadline depends on the selected course.",
     "image": "/images/opportunities/clarendon.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -2296,7 +2340,9 @@
         }
       ]
     },
-    "website": "https://www.schwarzmanscholars.org",
+    "website": "https://www.schwarzmanscholars.org/admissions/application-instructions/",
+    "applicationUrl": "https://connect.schwarzmanscholars.org/apply/",
+    "applicationNote": "Applicants must create an account and submit the online application through the official Schwarzman Scholars application portal. Application periods and deadlines differ for global applicants and applicants with Chinese citizenship.",
     "image": "/images/opportunities/schwarzman.jpg",
     "featured": true,
     "status": "Closed",
@@ -2406,6 +2452,8 @@
       ]
     },
     "website": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
+    "applicationUrl": null,
+    "applicationNote": "Applicants must first be admitted to one of the programme's participating master's programmes. The 2027 application cycle has two separate windows: Window 1 runs from January 18 to February 26, 2027, and Window 2 runs from March 29 to May 21, 2027. Applicants must follow the instructions for the applicable window and participating programme.",
     "image": "/images/opportunities/jj-wbgsp.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -2507,6 +2555,9 @@
       ]
     },
     "website": "https://www.isdb.org/scholarships",
+    "applicationUrl": "https://isdbscholarships.smartsimple.com/",
+    "applicationNote": "Applicants must select the scholarship track for which they qualify and submit their application through the official IsDB scholarship application portal. Eligibility, degree level, age limits and academic requirements vary by programme and country category. Check the 2027–2028 programme guidelines before applying."
+,
     "image": "/images/opportunities/isdb.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -2605,7 +2656,9 @@
         }
       ]
     },
-    "website": "https://www.akdn.org/our-agencies/aga-khan-foundation/international-scholarship-programme",
+    "website": "https://akf.org/international-scholarship-programme/",
+    "applicationUrl": null,
+    "applicationNote": "Applications are handled by Aga Khan Foundation contacts in participating countries, including Bangladesh. Applicants should use the official programme eligibility guidance to identify and contact the local team. The award is structured as 50% grant and 50% repayable loan. Master's programmes receive priority, although PhD applications may also be considered.",
     "image": "/images/opportunities/aga-khan.jpg",
     "featured": false,
     "status": "Upcoming",
@@ -2707,7 +2760,10 @@
         }
       ]
     },
-    "website": "https://www.rotary.org/en/our-programs/peace-fellowships",
+    "website": "https://www.rotary.org/get-involved/our-programs/peace-fellowships",
+    "applicationUrl": null,
+    "applicationNote": "Applicants must apply through the Rotary Peace Fellowship application process and obtain the required recommendations. The master's programme requires at least three years of full-time relevant experience in peace or development work, English proficiency, leadership potential and a commitment to peace. The 2027–2028 cycle is closed; the 2028–2029 application is expected to become available in February 2027."
+,
     "image": "/images/opportunities/rotary-peace.jpg",
     "featured": false,
     "status": "Closed",
@@ -2810,6 +2866,8 @@
       ]
     },
     "website": "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships",
+    "applicationUrl": "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships-at-a-glance",
+    "applicationNote": "Bangladesh is eligible for Research Fellowships and PhD Scholarships, but the 2027–2028 Bangladesh application deadline was October 30, 2026, and has passed. Applicants must hold a master's degree, meet the programme's age requirements, submit a research proposal and obtain support from a qualified Swiss academic supervisor. Applications are prepared through the official Grants Online (GO ESKAS) system.",
     "image": "/images/opportunities/swiss-government-excellence.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -2911,7 +2969,9 @@
         }
       ]
     },
-    "website": "https://stipendiumhungaricum.hu",
+    "website": "https://stipendiumhungaricum.hu/",
+    "applicationUrl": "https://apply.stipendiumhungaricum.hu/",
+    "applicationNote": "Bangladesh is an official sending partner. Applicants must submit their application through the Tempus Public Foundation online system and also follow the nomination procedure of Bangladesh's Secondary and Higher Education Division, Ministry of Education. Available degree levels and fields depend on the Bangladesh–Hungary sending-partner arrangement. The 2027–2028 application document deadline is January 15, 2027, at 2:00 PM CET.",
     "image": "/images/opportunities/stipendium-hungaricum.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -3017,7 +3077,9 @@
         }
       ]
     },
-    "website": "https://www.turkiyeburslari.gov.tr",
+    "website": "https://www.turkiyeburslari.gov.tr/",
+    "applicationUrl": "https://tbbs.turkiyeburslari.gov.tr/",
+    "applicationNote": "Applicants submit their applications free of charge through the Türkiye Scholarships Information System (TBBS). The general annual application period is January 10 to February 20. Applicants must meet the age and academic-performance requirements for their selected degree level and programme.",
     "image": "/images/opportunities/turkiye-scholarships.jpg",
     "featured": true,
     "status": "Upcoming",
@@ -3120,7 +3182,9 @@
         }
       ]
     },
-    "website": "https://knight-hennessy.stanford.edu",
+    "website": "https://knight-hennessy.stanford.edu/",
+    "applicationUrl": "https://knight-hennessy.stanford.edu/admission/preparing-your-applications",
+    "applicationNote": "Applicants must submit two separate applications: one to Knight-Hennessy Scholars and another to an eligible full-time Stanford graduate degree programme. The 2027 cohort application closed on October 6, 2026. The 2028 cohort application is expected to open in summer 2027; applicants must also meet the relevant Stanford graduate programme deadline.",
     "image": "/images/opportunities/knight-hennessy.jpg",
     "featured": true,
     "status": "Open",
@@ -3223,7 +3287,10 @@
         }
       ]
     },
-    "website": "https://studyinromania.gov.ro",
+    "website": "https://scholarships.studyinromania.gov.ro/",
+    "applicationUrl": "https://scholarships.studyinromania.gov.ro/",
+    "applicationNote": "Non-EU citizens, including Bangladeshi citizens, may apply through the official Study in Romania scholarship platform when the annual call opens. Applicants must have an academic average equivalent to at least 7.0 on the Romanian grading scale. Bachelor's and master's programmes are taught in Romanian, with a preparatory language year where required; PhD programmes may be available in other languages. Medicine, Dental Medicine and Pharmacy are excluded."
+,
     "image": "/images/opportunities/romanian-government.jpg",
     "featured": false,
     "status": "Upcoming",

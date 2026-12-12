@@ -13,6 +13,7 @@ from api.matching_routes import router as matching_router
 from api.chatbot.chatbot import router as chatbot_router
 from api.admin_crawler import router as admin_crawler_router
 from api.notifications import router as notifications_router
+from api.consultations.router import router as consultations_router
 
 from database.connection import get_db_connection
 
@@ -76,3 +77,5 @@ app.include_router(chatbot_router)
 app.include_router(admin_crawler_router)
 
 app.include_router(notifications_router)
+
+app.include_router(consultations_router)

@@ -12,7 +12,7 @@ import {
     UserRound,
     Video,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 
 const consultationTypes = [
@@ -36,23 +36,127 @@ const consultationTypes = [
     },
 ];
 
-const dates = [
-    { day: "Sun", date: "23", month: "Aug" },
-    { day: "Mon", date: "24", month: "Aug" },
-    { day: "Tue", date: "25", month: "Aug" },
-    { day: "Wed", date: "26", month: "Aug" },
-    { day: "Thu", date: "27", month: "Aug" },
+const API_BASE_URL =
+    import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-];
+// Parse YYYY-MM-DD as a local date to avoid UTC date shifting.
+const parseLocalDate = (dateString) => {
+    const [year, month, day] = dateString.split("-").map(Number);
+    return new Date(year, month - 1, day);
+};
 
-const timeSlots = [
-    "10:00 AM",
-    "11:30 AM",
-    "01:00 PM",
-    "03:00 PM",
-    "04:30 PM",
-    "06:00 PM",
-];
+const formatTime = (time) => {
+    if (!time) return "";
+
+    const [hour, minute] = time.split(":").map(Number);
+    const period = hour >= 12 ? "PM" : "AM";
+    const displayHour = hour % 12 || 12;
+
+    return `${String(displayHour).padStart(2, "0")}:${String(minute).padStart(2, "0")} ${period}`;
+};
+
+const fetchConsultationAvailability = async () => {
+    const response = await fetch(
+        `${API_BASE_URL}/api/consultations/availability`
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail || "Unable to load consultation availability."
+        );
+    }
+
+    return data.dates || [];
+};
+
+const formatBookingDate = (dateString) => {
+    if (!dateString) return "Not selected";
+
+    return parseLocalDate(dateString).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    });
+};
+
+const getApiErrorMessage = (data) => {
+    const detail = data?.detail;
+
+    if (typeof detail === "string") {
+        return detail;
+    }
+
+    if (Array.isArray(detail)) {
+        return detail
+            .map((error) => {
+                const field = error.loc?.at(-1);
+                const message = error.msg || "Invalid input";
+
+                if (field && field !== "body") {
+                    return `${field}: ${message}`;
+                }
+
+                return message;
+            })
+            .join("\n");
+    }
+
+    if (detail && typeof detail === "object") {
+        return detail.message || detail.msg || "Invalid request.";
+    }
+
+    return data?.message || "Something went wrong. Please try again.";
+};
+
+const validateField = (name, value) => {
+    const trimmedValue = value.trim();
+
+    switch (name) {
+        case "name":
+            if (!trimmedValue) return "Please enter your full name.";
+            if (trimmedValue.length < 2)
+                return "Name must contain at least 2 characters.";
+            if (trimmedValue.length > 80)
+                return "Name cannot exceed 80 characters.";
+            if (!/^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u.test(trimmedValue))
+                return "Please enter a valid name.";
+            return "";
+
+        case "email":
+            if (!trimmedValue) return "Please enter your email address.";
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedValue))
+                return "Please enter a valid email address.";
+            return "";
+
+        case "phone": {
+            if (!trimmedValue) return "Please enter your phone number.";
+
+            const normalizedPhone = trimmedValue.replace(/[\s-]/g, "");
+
+            if (!/^(?:\+?880|0)1[3-9]\d{8}$/.test(normalizedPhone)) {
+                return "Enter a valid Bangladesh mobile number (e.g. 01712345678).";
+            }
+
+            return "";
+        }
+
+        case "country":
+            if (!trimmedValue) return "Please select your preferred destination.";
+            return "";
+
+        default:
+            return "";
+    }
+};
+
+const getFieldClass = (hasError) =>
+    `w-full rounded-xl border ${
+        hasError
+            ? "border-rose-400 bg-rose-50 focus:border-rose-500 focus:ring-rose-500/10"
+            : "border-slate-200 bg-slate-50 focus:border-indigo-500 focus:ring-indigo-500/10"
+    } px-4 py-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-4`;
 
 const benefits = [
     "Personalized guidance from an education expert",
@@ -63,8 +167,16 @@ const benefits = [
 
 export default function BookConsultation() {
     const [consultationType, setConsultationType] = useState("study");
-    const [selectedDate, setSelectedDate] = useState("25");
-    const [selectedTime, setSelectedTime] = useState("11:30 AM");
+
+    const [availableDates, setAvailableDates] = useState([]);
+    const [selectedDate, setSelectedDate] = useState("");
+    const [selectedTime, setSelectedTime] = useState("");
+
+    const [loadingAvailability, setLoadingAvailability] = useState(true);
+    const [bookingLoading, setBookingLoading] = useState(false);
+
+    const [bookingError, setBookingError] = useState("");
+    const [bookingSuccess, setBookingSuccess] = useState("");
 
     const [formData, setFormData] = useState({
         name: "",
@@ -73,26 +185,289 @@ export default function BookConsultation() {
         country: "",
         message: "",
     });
+    const [touched, setTouched] = useState({});
+
+const fieldErrors = {
+    name: validateField("name", formData.name),
+    email: validateField("email", formData.email),
+    phone: validateField("phone", formData.phone),
+    country: validateField("country", formData.country),
+};
+
+const isFormValid = Object.values(fieldErrors).every(
+    (error) => !error
+);
+
+const showFieldError = (field) =>
+    touched[field] && fieldErrors[field];
+
+    useEffect(() => {
+    let isMounted = true;
+
+    const fetchAvailability = async () => {
+        try {
+            const dates = await fetchConsultationAvailability();
+
+            if (!isMounted) return;
+
+            setAvailableDates(dates);
+
+            const firstAvailableDate = dates.find((date) =>
+                date.slots?.some(
+                    (slot) => slot.status === "available"
+                )
+            );
+
+            setSelectedDate(firstAvailableDate?.date || "");
+
+            setSelectedTime(
+                firstAvailableDate?.slots?.find(
+                    (slot) => slot.status === "available"
+                )?.startTime || ""
+            );
+
+            setBookingError("");
+        } catch (error) {
+            if (!isMounted) return;
+
+            console.error("Availability loading failed:", error);
+            setBookingError(error.message);
+        } finally {
+            if (isMounted) {
+                setLoadingAvailability(false);
+            }
+        }
+    };
+
+    fetchAvailability();
+
+    return () => {
+        isMounted = false;
+    };
+}, []);
+
+
+useEffect(() => {
+    const refreshAvailability = async () => {
+        if (document.visibilityState !== "visible") return;
+
+        try {
+            const dates = await fetchConsultationAvailability();
+
+            setAvailableDates(dates);
+
+            // If the selected time has become unavailable,
+            // clear it so the user cannot submit that slot.
+            const currentDate = dates.find(
+                (date) => date.date === selectedDate
+            );
+
+            const selectedTimeStillAvailable =
+                currentDate?.slots?.some(
+                    (slot) =>
+                        slot.startTime === selectedTime &&
+                        slot.status === "available"
+                );
+
+            if (selectedTime && !selectedTimeStillAvailable) {
+                setSelectedTime("");
+            }
+        } catch (error) {
+            console.error(
+                "Automatic availability refresh failed:",
+                error
+            );
+        }
+    };
+
+    const interval = setInterval(refreshAvailability, 30000);
+
+    window.addEventListener("focus", refreshAvailability);
+
+    return () => {
+        clearInterval(interval);
+        window.removeEventListener("focus", refreshAvailability);
+    };
+}, [selectedDate, selectedTime]);
+
+
+    const selectedDateData = availableDates.find(
+        (item) => item.date === selectedDate
+    );
+
+    const selectedDateSlots = selectedDateData?.slots || [];
+
+    const selectedSlot = selectedDateSlots.find(
+        (slot) =>
+            slot.startTime === selectedTime &&
+            slot.status === "available"
+    );
 
     const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value,
-        });
+    const { name, value } = e.target;
+
+    setFormData((previous) => ({
+        ...previous,
+        [name]: value,
+    }));
+
+    setBookingError("");
+    setBookingSuccess("");
+};
+
+const handleBlur = (e) => {
+    const { name } = e.target;
+
+    setTouched((previous) => ({
+        ...previous,
+        [name]: true,
+    }));
+};
+
+    const handleDateSelect = (date) => {
+        const dateData = availableDates.find(
+            (item) => item.date === date
+        );
+
+        const firstAvailableSlot = dateData?.slots.find(
+            (slot) => slot.status === "available"
+        );
+
+        setSelectedDate(date);
+        setSelectedTime(firstAvailableSlot?.startTime || "");
+        setBookingError("");
+        setBookingSuccess("");
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
+    const handleTimeSelect = (time) => {
+        setSelectedTime(time);
+        setBookingError("");
+        setBookingSuccess("");
+    };
 
-        console.log({
+const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    setBookingError("");
+    setBookingSuccess("");
+
+    // Validate all required fields.
+    setTouched({
+        name: true,
+        email: true,
+        phone: true,
+        country: true,
+    });
+
+    if (!isFormValid) {
+        setBookingError(
+            "Please correct the highlighted fields before continuing."
+        );
+        return;
+    }
+
+    if (!selectedDate || !selectedTime || !selectedSlot) {
+        setBookingError(
+            "Please select an available consultation date and time."
+        );
+        return;
+    }
+
+    setBookingLoading(true);
+
+    try {
+        const payload = {
+            name: formData.name.trim(),
+            email: formData.email.trim(),
+            phone: formData.phone.trim(),
+            country: formData.country,
             consultationType,
-            selectedDate,
-            selectedTime,
-            ...formData,
+            message: formData.message.trim() || null,
+            bookingDate: selectedDate,
+            startTime: selectedTime,
+        };
+
+        const token = localStorage.getItem("token");
+
+        const response = await fetch(
+            `${API_BASE_URL}/api/consultations/book`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(token
+                        ? { Authorization: `Bearer ${token}` }
+                        : {}),
+                },
+                body: JSON.stringify(payload),
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(getApiErrorMessage(data));
+        }
+
+        setBookingSuccess(
+            data.message ||
+            "Your consultation has been booked successfully."
+        );
+
+        // Refresh availability after a successful booking.
+        setLoadingAvailability(true);
+
+        try {
+            const dates = await fetchConsultationAvailability();
+
+            setAvailableDates(dates);
+
+            const currentDate = dates.find(
+                (date) => date.date === selectedDate
+            );
+
+            if (currentDate) {
+                setSelectedDate(currentDate.date);
+                setSelectedTime("");
+            } else {
+                const nextAvailableDate = dates.find((date) =>
+                    date.slots?.some(
+                        (slot) => slot.status === "available"
+                    )
+                );
+
+                setSelectedDate(nextAvailableDate?.date || "");
+                setSelectedTime("");
+            }
+        } catch (refreshError) {
+            console.error(
+                "Availability refresh failed:",
+                refreshError
+            );
+        } finally {
+            setLoadingAvailability(false);
+        }
+
+        // Clear the form after successful booking.
+        setFormData({
+            name: "",
+            email: "",
+            phone: "",
+            country: "",
+            message: "",
         });
 
-        // Connect your booking API here
-    };
+        setTouched({});
+
+    } catch (error) {
+        console.error("Consultation booking failed:", error);
+        setBookingError(error.message);
+    } finally {
+        setBookingLoading(false);
+    }
+};
+
+
 
     return (
         <main className="min-h-screen bg-slate-50">
@@ -285,7 +660,7 @@ export default function BookConsultation() {
                         </p>
                     </div>
 
-                    <form onSubmit={handleSubmit}>
+                    <form onSubmit={handleSubmit} noValidate>
                         <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
                             {/* ================================================= */}
                             {/* MAIN FORM */}
@@ -358,77 +733,105 @@ export default function BookConsultation() {
 
                                     <div className="grid gap-5 sm:grid-cols-2">
                                         <div>
-                                            <label className="mb-2 block text-sm font-semibold text-slate-700">
-                                                Full name
-                                            </label>
+    <label className="mb-2 block text-sm font-semibold text-slate-700">
+        Full name
+    </label>
 
-                                            <input
-                                                type="text"
-                                                name="name"
-                                                value={formData.name}
-                                                onChange={handleChange}
-                                                placeholder="Your full name"
-                                                required
-                                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
-                                            />
-                                        </div>
+    <input
+        type="text"
+        name="name"
+        value={formData.name}
+        onChange={handleChange}
+        onBlur={handleBlur}
+        placeholder="Your full name"
+        required
+        maxLength={80}
+        className={getFieldClass(showFieldError("name"))}
+    />
 
-                                        <div>
-                                            <label className="mb-2 block text-sm font-semibold text-slate-700">
-                                                Email address
-                                            </label>
-
-                                            <input
-                                                type="email"
-                                                name="email"
-                                                value={formData.email}
-                                                onChange={handleChange}
-                                                placeholder="you@example.com"
-                                                required
-                                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
-                                            />
-                                        </div>
+    {showFieldError("name") && (
+        <p className="mt-1.5 text-xs font-medium text-rose-600">
+            {fieldErrors.name}
+        </p>
+    )}
+</div>
 
                                         <div>
-                                            <label className="mb-2 block text-sm font-semibold text-slate-700">
-                                                Phone number
-                                            </label>
+    <label className="mb-2 block text-sm font-semibold text-slate-700">
+        Email address
+    </label>
 
-                                            <input
-                                                type="tel"
-                                                name="phone"
-                                                value={formData.phone}
-                                                onChange={handleChange}
-                                                placeholder="+880 1XXX XXXXXX"
-                                                required
-                                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
-                                            />
-                                        </div>
+    <input
+        type="email"
+        name="email"
+        value={formData.email}
+        onChange={handleChange}
+        onBlur={handleBlur}
+        placeholder="you@example.com"
+        required
+        className={getFieldClass(showFieldError("email"))}
+    />
+
+    {showFieldError("email") && (
+        <p className="mt-1.5 text-xs font-medium text-rose-600">
+            {fieldErrors.email}
+        </p>
+    )}
+</div>
 
                                         <div>
-                                            <label className="mb-2 block text-sm font-semibold text-slate-700">
-                                                Preferred study destination
-                                            </label>
+    <label className="mb-2 block text-sm font-semibold text-slate-700">
+        Phone number
+    </label>
 
-                                            <select
-                                                name="country"
-                                                value={formData.country}
-                                                onChange={handleChange}
-                                                required
-                                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
-                                            >
-                                                <option value="">
-                                                    Select a country
-                                                </option>
-                                                <option value="Australia">Australia</option>
-                                                <option value="Canada">Canada</option>
-                                                <option value="UK">United Kingdom</option>
-                                                <option value="USA">United States</option>
-                                                <option value="Germany">Germany</option>
-                                                <option value="China">China</option>
-                                                <option value="Other">Other</option>
-                                            </select>
-                                        </div>
+    <input
+        type="tel"
+        name="phone"
+        value={formData.phone}
+        onChange={handleChange}
+        onBlur={handleBlur}
+        placeholder="+880 1XXX XXXXXX"
+        required
+        maxLength={20}
+        className={getFieldClass(showFieldError("phone"))}
+    />
+
+    {showFieldError("phone") && (
+        <p className="mt-1.5 text-xs font-medium text-rose-600">
+            {fieldErrors.phone}
+        </p>
+    )}
+</div>
+
+                                        <div>
+    <label className="mb-2 block text-sm font-semibold text-slate-700">
+        Preferred study destination
+    </label>
+
+    <select
+        name="country"
+        value={formData.country}
+        onChange={handleChange}
+        onBlur={handleBlur}
+        required
+        className={getFieldClass(showFieldError("country"))}
+    >
+        <option value="">Select a country</option>
+        <option value="Australia">Australia</option>
+        <option value="Canada">Canada</option>
+        <option value="UK">United Kingdom</option>
+        <option value="USA">United States</option>
+        <option value="Germany">Germany</option>
+        <option value="China">China</option>
+        <option value="Other">Other</option>
+    </select>
+
+    {showFieldError("country") && (
+        <p className="mt-1.5 text-xs font-medium text-rose-600">
+            {fieldErrors.country}
+        </p>
+    )}
+</div>
                                     </div>
 
                                     <div className="mt-5">
@@ -463,73 +866,169 @@ export default function BookConsultation() {
                                     </div>
 
                                     {/* Dates */}
-                                    <div className="mb-8">
-                                        <p className="mb-3 text-sm font-bold text-slate-700">
-                                            Available dates
-                                        </p>
+<div className="mb-8">
+    <p className="mb-3 text-sm font-bold text-slate-700">
+        Available dates
+    </p>
 
-                                        <div className="grid grid-cols-5 gap-2 sm:gap-3">
-                                            {dates.map((item) => {
-                                                const active = selectedDate === item.date;
+    {loadingAvailability ? (
+        <div className="grid grid-cols-5 gap-2 sm:gap-3">
+            {Array.from({ length: 5 }).map((_, index) => (
+                <div
+                    key={index}
+                    className="h-28 animate-pulse rounded-2xl bg-slate-100"
+                />
+            ))}
+        </div>
+    ) : availableDates.length > 0 ? (
+        <div className="grid grid-cols-5 gap-2 sm:gap-3">
+            {availableDates.map((item) => {
+                const date = parseLocalDate(item.date);
+                const active = selectedDate === item.date;
 
-                                                return (
-                                                    <button
-                                                        type="button"
-                                                        key={item.date}
-                                                        onClick={() =>
-                                                            setSelectedDate(item.date)
-                                                        }
-                                                        className={`rounded-2xl cursor-pointer border px-2 py-4 text-center transition ${active
-                                                            ? "border-indigo-600 bg-indigo-600 text-white shadow-lg shadow-indigo-500/20"
-                                                            : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
-                                                            }`}
-                                                    >
-                                                        <p className="text-xs font-semibold opacity-70">
-                                                            {item.day}
-                                                        </p>
+                const hasAvailableSlots = item.slots.some(
+                    (slot) => slot.status === "available"
+                );
 
-                                                        <p className="mt-1 text-xl font-black">
-                                                            {item.date}
-                                                        </p>
+                return (
+                    <button
+                        type="button"
+                        key={item.date}
+                        disabled={!hasAvailableSlots}
+                        onClick={() => handleDateSelect(item.date)}
+                        className={`rounded-2xl border px-2 py-4 text-center transition ${
+                            active
+                                ? "border-indigo-600 bg-indigo-600 text-white shadow-lg shadow-indigo-500/20"
+                                : hasAvailableSlots
+                                    ? "cursor-pointer border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
+                                    : "cursor-not-allowed border-slate-100 bg-slate-100 text-slate-400 opacity-60"
+                        }`}
+                    >
+                        <p className="text-xs font-semibold opacity-70">
+                            {date.toLocaleDateString("en-US", {
+                                weekday: "short",
+                            })}
+                        </p>
 
-                                                        <p className="mt-1 text-xs opacity-70">
-                                                            {item.month}
-                                                        </p>
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
+                        <p className="mt-1 text-xl font-black">
+                            {date.getDate()}
+                        </p>
+
+                        <p className="mt-1 text-xs opacity-70">
+                            {date.toLocaleDateString("en-US", {
+                                month: "short",
+                            })}
+                        </p>
+                    </button>
+                );
+            })}
+        </div>
+    ) : (
+        <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+            No consultation dates are currently available.
+        </p>
+    )}
+</div>
 
                                     {/* Time slots */}
-                                    <div>
-                                        <p className="mb-3 text-sm font-bold text-slate-700">
-                                            Available time
-                                        </p>
+<div>
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-bold text-slate-700">
+            Available time
+        </p>
 
-                                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                                            {timeSlots.map((time) => {
-                                                const active = selectedTime === time;
+        <p className="text-xs text-slate-400">
+            Bangladesh Time (GMT+6)
+        </p>
+    </div>
 
-                                                return (
-                                                    <button
-                                                        type="button"
-                                                        key={time}
-                                                        onClick={() =>
-                                                            setSelectedTime(time)
-                                                        }
-                                                        className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${active
-                                                            ? "border-indigo-600 bg-indigo-50 text-indigo-700"
-                                                            : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-600"
-                                                            }`}
-                                                    >
-                                                        <Clock3 size={16} />
-                                                        {time}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
+    {loadingAvailability ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, index) => (
+                <div
+                    key={index}
+                    className="h-12 animate-pulse rounded-xl bg-slate-100"
+                />
+            ))}
+        </div>
+    ) : selectedDateSlots.length > 0 ? (
+        <>
+            
+<div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    {selectedDateSlots.map((slot) => {
+        const active =
+            selectedTime === slot.startTime &&
+            slot.status === "available";
+
+        const booked = slot.status === "booked";
+        const unavailable = slot.status !== "available";
+
+        return (
+            <button
+                type="button"
+                key={slot.startTime}
+                disabled={unavailable}
+                onClick={() => handleTimeSelect(slot.startTime)}
+                aria-label={`${formatTime(slot.startTime)} - ${
+                    booked ? "Booked" :
+                    active ? "Selected" :
+                    unavailable ? "Unavailable" : "Available"
+                }`}
+                className={`relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                    active
+                        ? "border-indigo-600 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-500/10"
+                        : booked
+                            ? "cursor-not-allowed border-rose-200 bg-rose-50 text-rose-500"
+                            : unavailable
+                                ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400"
+                                : "cursor-pointer border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600"
+                }`}
+            >
+                <span className="flex items-center justify-center gap-2">
+                    <Clock3 size={15} />
+                    <span>{formatTime(slot.startTime)}</span>
+
+                    {active && (
+                        <CheckCircle2
+                            size={15}
+                            className="text-indigo-600"
+                        />
+                    )}
+                </span>
+
+                {booked && (
+                    <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-rose-600">
+                        Booked
+                    </span>
+                )}
+            </button>
+        );
+    })}
+</div>
+
+<div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-xs text-slate-500">
+    <div className="flex items-center gap-2">
+        <span className="h-2.5 w-2.5 rounded-full bg-white ring-1 ring-slate-300" />
+        Available
+    </div>
+
+    <div className="flex items-center gap-2">
+        <span className="h-2.5 w-2.5 rounded-full bg-indigo-600" />
+        Selected
+    </div>
+
+    <div className="flex items-center gap-2">
+        <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
+        Booked
+    </div>
+</div>
+        </>
+    ) : (
+        <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+            Please select a date with available consultation slots.
+        </p>
+    )}
+</div>
                                 </div>
                             </div>
 
@@ -579,7 +1078,7 @@ export default function BookConsultation() {
                                                     </p>
 
                                                     <p className="mt-0.5 text-sm font-bold text-slate-800">
-                                                        {selectedDate} August 2026
+                                                        {formatBookingDate(selectedDate)}
                                                     </p>
                                                 </div>
                                             </div>
@@ -595,7 +1094,7 @@ export default function BookConsultation() {
                                                     </p>
 
                                                     <p className="mt-0.5 text-sm font-bold text-slate-800">
-                                                        {selectedTime}
+                                                        {selectedTime ? formatTime(selectedTime) : "Not selected"}
                                                     </p>
                                                 </div>
                                             </div>
@@ -619,17 +1118,52 @@ export default function BookConsultation() {
 
                                         <div className="my-6 h-px bg-slate-200" />
 
+                                        {/* Booking feedback */}
+{bookingError && (
+    <div
+        role="alert"
+        className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-700"
+    >
+        {bookingError}
+    </div>
+)}
+
+{bookingSuccess && (
+    <div
+        role="status"
+        className="mb-4 flex gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm leading-6 text-green-700"
+    >
+        <CheckCircle2 size={19} className="mt-0.5 shrink-0" />
+        <span>{bookingSuccess}</span>
+    </div>
+)}
+
                                         {/* Submit */}
                                         <button
-                                            type="submit"
-                                            className="group cursor-pointer flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-4 font-bold text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-700"
-                                        >
-                                            Confirm Consultation
-                                            <ArrowRight
-                                                size={18}
-                                                className="transition-transform group-hover:translate-x-1"
-                                            />
-                                        </button>
+    type="submit"
+    disabled={
+    loadingAvailability ||
+    bookingLoading ||
+    !selectedSlot ||
+    !isFormValid
+}
+    className="group flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-4 font-bold text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+>
+    {bookingLoading ? (
+        <>
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+            Booking Consultation...
+        </>
+    ) : (
+        <>
+            Confirm Consultation
+            <ArrowRight
+                size={18}
+                className="transition-transform group-hover:translate-x-1"
+            />
+        </>
+    )}
+</button>
 
                                         <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs leading-5 text-slate-400">
                                             <ShieldCheck size={14} />
