@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bell, CheckCheck, LoaderCircle } from "lucide-react";
-import { NavLink, useLocation } from "react-router";
+import { NavLink, useLocation, useNavigate } from "react-router";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
@@ -25,6 +25,7 @@ export default function StudentNotificationBell() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const location = useLocation();
+  const navigate = useNavigate();
 
 const isDashboard = location.pathname.startsWith("/dashboard");
 
@@ -80,42 +81,15 @@ const isDashboard = location.pathname.startsWith("/dashboard");
   };
 }, [loadNotifications]);
 
-  const markRead = async (notificationId) => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
 
-    setLoading(true);
-    try {
-      const response = await fetch(
-        `${API_BASE_URL}/api/notifications/${notificationId}/read`,
-        {
-          method: "PATCH",
-          headers: getAuthHeaders(),
-        }
-      );
+  const handleNotificationClick = () => {
 
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        throw new Error(body.detail || "Could not mark notification as read.");
-      }
+    // Close the notification dropdown.
+    setOpen(false);
 
-      setItems((previous) =>
-        previous.map((item) =>
-          item.notification_id === notificationId
-            ? { ...item, is_read: 1 }
-            : item
-        )
-      );
-      setUnreadCount((previous) => Math.max(0, previous - 1));
-      setError("");
-      await loadNotifications();
-    } catch (err) {
-      console.error("Could not mark notification as read:", err);
-      setError(err.message || "Could not update notification.");
-    } finally {
-      setLoading(false);
-    }
-  };
+    // Navigate to the complete notifications page.
+    navigate("/dashboard/notifications");
+};
 
   const markAllRead = async () => {
     const token = localStorage.getItem("token");
@@ -232,7 +206,7 @@ will-change-[transform,opacity]
                 <button
                   type="button"
                   key={item.user_notification_id}
-                  onClick={() => isUnread(item.is_read) && markRead(item.notification_id)}
+                  onClick={() => handleNotificationClick(item)}
                   className={`block w-full border-b border-slate-100 px-4 py-3 text-left transition hover:bg-slate-50 ${
                     isUnread(item.is_read) ? "bg-sky-50/60" : "bg-white"
                   }`}
@@ -247,7 +221,17 @@ will-change-[transform,opacity]
                         {item.title}
                       </p>
                       <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-slate-600">
-                        {item.message}
+                        {item.message.split(/(Booking Reference ID: #[^\n]+)/g).map((part, index) =>
+    part.startsWith("Booking Reference ID: #") ? (
+        <strong key={index} className="font-bold text-slate-900">
+            {part}
+        </strong>
+    ) : (
+        <span key={index} className="whitespace-pre-line">
+            {part}
+        </span>
+    )
+)}
                       </p>
                       <p className="mt-2 text-[11px] text-slate-400">
                         {item.delivered_at
