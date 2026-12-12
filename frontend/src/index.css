@@ -1,7 +1,8 @@
 @import "tailwindcss";
-@plugin "daisyui";
+@import "daisyui";
 
 /* for fonts */
+
 body {
   font-family: "Inter", sans-serif;
 }
@@ -16,6 +17,7 @@ h6 {
 }
 
 /* for marquee */
+
 .marquee-content {
   display: flex;
   width: max-content;
@@ -40,9 +42,7 @@ h6 {
   }
 }
 
-/* ========================================================= */
 /* ScholarX Modern Scrollbar */
-/* ========================================================= */
 
 html {
   scrollbar-color: #0e91ce transparent;
@@ -71,4 +71,36 @@ html::-webkit-scrollbar-thumb {
 html::-webkit-scrollbar-thumb:hover {
   background: #075985 !important;
   background-clip: padding-box !important;
+}
+
+/* motion for notification panel */
+
+@keyframes notificationReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(0.94);
+    filter: blur(4px);
+  }
+
+  55% {
+    opacity: 1;
+    filter: blur(0);
+  }
+
+  80% {
+    transform: translate3d(0, 1px, 0) scale(1.005);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-panel {
+    animation: none !important;
+    filter: none !important;
+  }
 }

@@ -159,11 +159,13 @@ const isDashboard = location.pathname.startsWith("/dashboard");
         }}
         aria-label={`Notifications (${unreadCount} unread)`}
         aria-expanded={open}
-        className={`relative cursor-pointer rounded-full p-2 ${
+        className={`[anchor-name:--notification-bell] relative cursor-pointer rounded-full p-2 ${
     isDashboard
       ? "text-slate-600 hover:bg-sky-100 hover:text-sky-600"
       : "text-slate-900 hover:bg-white/90"
-  } transition`}
+  } hover:scale-105
+active:scale-90
+transition-transform duration-200`}
       >
         <Bell size={21} />
         {unreadCount > 0 && (
@@ -174,7 +176,27 @@ const isDashboard = location.pathname.startsWith("/dashboard");
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-[min(90vw,380px)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+  <div
+    className="
+      fixed z-50
+      [position-anchor:--notification-bell]
+      top-[calc(anchor(bottom)+10px)]
+      md:top-[calc(anchor(bottom)+14px)]
+      xl:top-[calc(anchor(bottom)+21px)]
+      right-[anchor(right)]
+      left-[max(2px,calc(anchor(right)-380px))]
+      lg:left-[max(2px,calc(anchor(right)-480px))]
+      lg:w-120
+      box-border
+      overflow-hidden
+      rounded-2xl
+      border border-slate-200
+      bg-white shadow-xl
+      origin-[top_right]
+animate-[notificationReveal_380ms_cubic-bezier(0.16,1,0.3,1)_both]
+will-change-[transform,opacity]
+    "
+  >
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <div>
               <h3 className="font-semibold text-slate-900">Notifications</h3>
