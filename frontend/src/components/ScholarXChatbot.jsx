@@ -9,6 +9,7 @@ import {
   X,
   ArrowUp,
   ArrowDown,
+  AlertCircle,
 } from "lucide-react";
 import { useChatbot } from "../context/AiChatbot/useChatbot";
 import ReactMarkdown from "react-markdown";
@@ -22,7 +23,7 @@ const initialMessages = [
     id: 1,
     role: "assistant",
     content:
-      "Hi! 👋 I'm ScholarX AI, I can help you explore scholarships, understand eligibility requirements, and plan your study journey.",
+      "Hi! 👋 I'm ScholarX AI, your study-abroad and scholarship guidance assistant. I can help you explore scholarship opportunities, understand eligibility requirements, review your academic profile, and plan your study journey.",
     time: new Date(),
   },
 ];
@@ -119,12 +120,12 @@ const isDashboard = location.pathname.startsWith("/dashboard");
       const token = localStorage.getItem("token");
 
       if (!token) {
-        throw new Error("Your session has expired. Please log in again.");
-      }
+  throw new Error("SESSION_EXPIRED");
+}
 
-      if (!API_BASE_URL) {
-        throw new Error("API base URL is not configured.");
-      }
+if (!API_BASE_URL) {
+  throw new Error("API_NOT_CONFIGURED");
+}
 
       // Send the previous conversation for follow-up context.
       // Exclude the initial welcome message.
@@ -154,25 +155,43 @@ const isDashboard = location.pathname.startsWith("/dashboard");
       // Safely parse the API response.
       let data;
 
-      try {
-        data = await response.json();
-      } catch {
-        throw new Error("The server returned an invalid response.");
-      }
+try {
+  data = await response.json();
+} catch {
+  throw new Error(
+    "We couldn't process the server response. Please try again."
+  );
+}
 
       if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error("Your session has expired. Please log in again.");
-        }
+  const errorMessages = {
+    400: "Your request couldn't be processed. Please review your message and try again.",
+    401: "Your session has expired. Please log in again to continue.",
+    403: "You don't currently have permission to access this service.",
+    404: "The ScholarX AI service is temporarily unavailable. Please try again later.",
+    413: "Your conversation is too long to process. Please start a new conversation.",
+    422: "Your message couldn't be processed. Please try rephrasing your question.",
+    429: "ScholarX AI is receiving too many requests. Please wait a moment and try again.",
+    500: "We're experiencing a temporary server issue. Please try again shortly.",
+    502: "ScholarX AI is temporarily unavailable. Please try again shortly.",
+    503: "ScholarX AI is currently unavailable. Please try again later.",
+    504: "The request took too long to process. Please try again.",
+  };
 
-        throw new Error(
-          data?.detail || "Unable to generate a response. Please try again.",
-        );
-      }
+  throw new Error(
+    errorMessages[response.status] ||
+    "We couldn't process your request. Please try again later."
+  );
+}
 
-      if (!data?.reply) {
-        throw new Error("The AI assistant returned an empty response.");
-      }
+      if (
+  typeof data?.reply !== "string" ||
+  !data.reply.trim()
+) {
+  throw new Error(
+    "ScholarX AI couldn't generate a response. Please try again."
+  );
+}
 
       const aiMessage = {
         id: crypto.randomUUID(),
@@ -183,19 +202,36 @@ const isDashboard = location.pathname.startsWith("/dashboard");
 
       setMessages((prev) => [...prev, aiMessage]);
     } catch (error) {
-      console.error("ScholarX chatbot error:", error);
+  console.error("ScholarX chatbot error:", error);
 
-      const errorMessage = {
-        id: crypto.randomUUID(),
-        role: "assistant",
-        content: `⚠️ ${error.message || "Something went wrong. Please try again."}`,
-        time: new Date(),
-      };
+  let userMessage =
+    "We couldn't process your request. Please try again.";
 
-      setMessages((prev) => [...prev, errorMessage]);
-    } finally {
-      setIsTyping(false);
-    }
+  if (error.message === "SESSION_EXPIRED") {
+    userMessage =
+      "Your session has expired. Please log in again to continue.";
+  } else if (error.message === "API_NOT_CONFIGURED") {
+    userMessage =
+      "ScholarX AI is temporarily unavailable. Please try again later.";
+  } else if (error instanceof TypeError) {
+    userMessage =
+      "Unable to connect to ScholarX AI. Please check your internet connection and try again.";
+  } else if (error.message) {
+    userMessage = error.message;
+  }
+
+  const errorMessage = {
+    id: crypto.randomUUID(),
+    role: "assistant",
+    content: `⚠️ ${userMessage}`,
+    time: new Date(),
+    isError: true,
+  };
+
+  setMessages((prev) => [...prev, errorMessage]);
+} finally {
+  setIsTyping(false);
+}
   };
 
   const handleKeyDown = (event) => {
@@ -436,12 +472,30 @@ const isDashboard = location.pathname.startsWith("/dashboard");
   wrap-break-word
 
   ${
-    message.role === "user"
-      ? "rounded-br-md bg-linear-to-br from-sky-500 to-sky-600 text-white shadow-sky-200/50"
+  message.role === "user"
+    ? "rounded-br-md bg-linear-to-br from-sky-500 to-sky-600 text-white shadow-sky-200/50"
+    : message.isError
+      ? "rounded-bl-md border border-amber-300/70 bg-linear-to-br from-amber-50 via-amber-50 to-orange-50/70 text-amber-900 shadow-[0_4px_16px_rgba(245,158,11,0.10)] ring-1 ring-amber-100/70"
       : "rounded-bl-md border border-slate-200/80 bg-white text-slate-700 shadow-slate-200/40"
-  }
+}
 `}
-                      >
+                                            >
+                        {/* Error Warning Header */}
+                        {message.isError && (
+                          <div className="mb-2 flex items-center gap-2 border-b border-amber-200/70 pb-2">
+                            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-amber-200 bg-amber-100/80">
+                              <AlertCircle
+                                className="h-3.5 w-3.5 text-amber-700"
+                                strokeWidth={2.2}
+                              />
+                            </div>
+
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                              Unable to respond
+                            </span>
+                          </div>
+                        )}
+
                         {message.role === "assistant" ? (
                           <div className="space-y-2">
                             <ReactMarkdown
@@ -658,8 +712,11 @@ const isDashboard = location.pathname.startsWith("/dashboard");
             </div>
 
             <p className="mt-1.5 text-center text-[9px] leading-relaxed text-slate-400">
-  <span className="font-semibold text-sky-600">ScholarX AI</span>
-  {" "}can make mistakes. Verify important information.
+  <span className="font-semibold text-sky-600">
+    ScholarX AI
+  </span>
+  {" "}provides AI-generated guidance. Always verify scholarship
+  requirements and deadlines with official sources.
 </p>
           </div>
         </div>
