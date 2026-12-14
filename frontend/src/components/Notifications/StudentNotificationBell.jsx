@@ -1,10 +1,11 @@
+
 import { useCallback, useEffect, useState } from "react";
 import { Bell, CheckCheck, LoaderCircle } from "lucide-react";
-import { NavLink, useLocation, useNavigate } from "react-router";
+import { NavLink, useLocation } from "react-router";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
-).replace(/\/+$/, "");
+);
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem("token");
@@ -25,77 +26,94 @@ export default function StudentNotificationBell() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const location = useLocation();
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
 const isDashboard = location.pathname.startsWith("/dashboard");
 
 
   const loadNotifications = useCallback(async () => {
     const token = localStorage.getItem("token");
+
     if (!token) return;
 
     try {
       const headers = getAuthHeaders();
 
-      const [listResponse, countResponse] = await Promise.all([
-        fetch(`${API_BASE_URL}/api/notifications?limit=15`, { headers }),
-        fetch(`${API_BASE_URL}/api/notifications/unread-count`, { headers }),
+      const [notificationsResponse, countResponse] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/notifications?limit=5`, { headers }),
+        fetch(`${API_BASE_URL}/api/notifications/unread-count`, {
+          headers,
+        }),
       ]);
 
-      if (!listResponse.ok || !countResponse.ok) {
-        const failedResponse = !listResponse.ok
-          ? listResponse
-          : countResponse;
-        const body = await failedResponse.json().catch(() => ({}));
-        throw new Error(
-          body.detail || `Could not load notifications (${failedResponse.status}).`
-        );
+      if (!notificationsResponse.ok || !countResponse.ok) {
+        throw new Error("Failed to load notifications.");
       }
 
-      const [listData, countData] = await Promise.all([
-        listResponse.json(),
-        countResponse.json(),
-      ]);
+      const notificationsData = await notificationsResponse.json();
+      const countData = await countResponse.json();
 
-      setItems(Array.isArray(listData.items) ? listData.items : []);
-      setUnreadCount(Number(countData.unread_count ?? 0));
+      setItems(notificationsData.items || []);
+      setUnreadCount(countData.unread_count ?? 0);
       setError("");
     } catch (err) {
-      console.error("Could not load notifications:", err);
+      console.error("Notification loading error:", err);
       setError(err.message || "Could not load notifications.");
     }
   }, []);
 
+  // Initial load and automatic refresh
   useEffect(() => {
-  const timeoutId = window.setTimeout(() => {
     loadNotifications();
-  }, 0);
 
-  const intervalId = window.setInterval(() => {
-    loadNotifications();
-  }, 30000);
+    const intervalId = window.setInterval(loadNotifications, 30000);
+    return () => window.clearInterval(intervalId);
+  }, [loadNotifications]);
 
-  return () => {
-    window.clearTimeout(timeoutId);
-    window.clearInterval(intervalId);
+  const markRead = async (notificationId) => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    setLoading(true);
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/api/notifications/${notificationId}/read`,
+        {
+          method: "PATCH",
+          headers: getAuthHeaders(),
+        }
+      );
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.detail || "Could not mark notification as read.");
+      }
+
+      setItems((previous) =>
+        previous.map((item) =>
+          item.notification_id === notificationId
+            ? { ...item, is_read: 1 }
+            : item
+        )
+      );
+      setUnreadCount((previous) => Math.max(0, previous - 1));
+      setError("");
+      await loadNotifications();
+    } catch (err) {
+      console.error("Could not mark notification as read:", err);
+      setError(err.message || "Could not update notification.");
+    } finally {
+      setLoading(false);
+    }
   };
-}, [loadNotifications]);
-
-
-  const handleNotificationClick = () => {
-
-    // Close the notification dropdown.
-    setOpen(false);
-
-    // Navigate to the complete notifications page.
-    navigate("/dashboard/notifications");
-};
 
   const markAllRead = async () => {
     const token = localStorage.getItem("token");
+
     if (!token || unreadCount === 0 || loading) return;
 
     setLoading(true);
+
     try {
       const response = await fetch(
         `${API_BASE_URL}/api/notifications/read-all`,
@@ -107,12 +125,15 @@ const isDashboard = location.pathname.startsWith("/dashboard");
 
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
-        throw new Error(body.detail || "Could not mark all as read.");
+        throw new Error(
+          body.detail || "Could not mark all as read."
+        );
       }
 
       setItems((previous) =>
         previous.map((item) => ({ ...item, is_read: 1 }))
       );
+
       setUnreadCount(0);
       setError("");
     } catch (err) {
@@ -129,7 +150,7 @@ const isDashboard = location.pathname.startsWith("/dashboard");
         type="button"
         onClick={() => {
           setOpen((value) => !value);
-          if (!open) loadNotifications();
+          if (!open) void loadNotifications();
         }}
         aria-label={`Notifications (${unreadCount} unread)`}
         aria-expanded={open}
@@ -142,6 +163,7 @@ active:scale-90
 transition-transform duration-200`}
       >
         <Bell size={21} />
+
         {unreadCount > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
             {unreadCount > 99 ? "99+" : unreadCount}
@@ -173,7 +195,9 @@ will-change-[transform,opacity]
   >
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <div>
-              <h3 className="font-semibold text-slate-900">Notifications</h3>
+              <h3 className="font-semibold text-slate-900">
+                Notifications
+              </h3>
               <p className="text-xs text-slate-500">
                 {unreadCount} unread
               </p>
@@ -199,16 +223,20 @@ will-change-[transform,opacity]
           <div className="max-h-96 overflow-y-auto">
             {items.length === 0 ? (
               <p className="p-6 text-center text-sm text-slate-500">
-                {error ? "Notifications could not be loaded." : "No notifications yet."}
+                {error
+                  ? "Notifications could not be loaded."
+                  : "No notifications yet."}
               </p>
             ) : (
               items.map((item) => (
                 <button
                   type="button"
                   key={item.user_notification_id}
-                  onClick={() => handleNotificationClick(item)}
+                  onClick={() => isUnread(item.is_read) && markRead(item.notification_id)}
                   className={`block w-full border-b border-slate-100 px-4 py-3 text-left transition hover:bg-slate-50 ${
-                    isUnread(item.is_read) ? "bg-sky-50/60" : "bg-white"
+                    isUnread(item.is_read)
+                      ? "bg-sky-50/60"
+                      : "bg-white"
                   }`}
                 >
                   <div className="flex items-start gap-2">
@@ -220,6 +248,7 @@ will-change-[transform,opacity]
                       <p className="text-sm font-semibold text-slate-800">
                         {item.title}
                       </p>
+
                       <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-slate-600">
                         {item.message.split(/(Booking Reference ID: #[^\n]+)/g).map((part, index) =>
     part.startsWith("Booking Reference ID: #") ? (
@@ -233,6 +262,7 @@ will-change-[transform,opacity]
     )
 )}
                       </p>
+
                       <p className="mt-2 text-[11px] text-slate-400">
                         {item.delivered_at
                           ? new Date(item.delivered_at).toLocaleString()

@@ -177,10 +177,10 @@ export default function ReportIssue() {
     const handleSubmit = (e) => {
         e.preventDefault();
 
-        console.log({
-            ...formData,
-            attachment,
-        });
+        // console.log({
+        //     ...formData,
+        //     attachment,
+        // });
 
         // Connect this with your backend/API here.
         alert("Your issue has been submitted successfully.");

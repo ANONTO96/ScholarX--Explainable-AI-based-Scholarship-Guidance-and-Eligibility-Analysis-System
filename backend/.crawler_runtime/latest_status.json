@@ -1,1 +1,1 @@
-{"job_id": "ddab59a4-2473-48d7-a36b-b411f8102bf3", "process": "china_rules", "status": "completed", "message": "Process completed successfully.", "started_at": "2026-11-26T19:19:44.214076+00:00", "finished_at": "2026-11-26T19:19:44.722469+00:00", "return_code": 0, "log_tail": ""}
+{"job_id": "8295f41b-d2c8-46c4-b90d-7d9c4388d98a", "process": "china_crawler", "status": "completed", "message": "Process completed successfully.", "started_at": "2026-12-13T19:28:24.764739+00:00", "finished_at": "2026-12-13T19:28:27.110713+00:00", "return_code": 0, "log_tail": ""}

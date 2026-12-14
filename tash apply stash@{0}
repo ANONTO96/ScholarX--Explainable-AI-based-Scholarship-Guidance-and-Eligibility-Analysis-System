@@ -1,0 +1,314 @@
+[1mdiff --git a/frontend/src/components/Notifications/StudentNotificationBell.jsx b/frontend/src/components/Notifications/StudentNotificationBell.jsx[m
+[1mindex f1770f6..6007a38 100644[m
+[1m--- a/frontend/src/components/Notifications/StudentNotificationBell.jsx[m
+[1m+++ b/frontend/src/components/Notifications/StudentNotificationBell.jsx[m
+[36m@@ -1,3 +1,4 @@[m
+[32m+[m
+ import { useCallback, useEffect, useState } from "react";[m
+ import { Bell, CheckCheck, LoaderCircle } from "lucide-react";[m
+ import { NavLink } from "react-router";[m
+[36m@@ -27,52 +28,57 @@[m [mexport default function StudentNotificationBell() {[m
+ [m
+   const loadNotifications = useCallback(async () => {[m
+     const token = localStorage.getItem("token");[m
+[32m+[m
+     if (!token) return;[m
+ [m
+     try {[m
+       const headers = getAuthHeaders();[m
+ [m
+[31m-      const [listResponse, countResponse] = await Promise.all([[m
+[31m-        fetch(`${API_BASE_URL}/api/notifications?limit=15`, { headers }),[m
+[31m-        fetch(`${API_BASE_URL}/api/notifications/unread-count`, { headers }),[m
+[32m+[m[32m      const [notificationsResponse, countResponse] = await Promise.all([[m
+[32m+[m[32m        fetch(`${API_BASE_URL}/api/notifications?limit=5`, { headers }),[m
+[32m+[m[32m        fetch(`${API_BASE_URL}/api/notifications/unread-count`, {[m
+[32m+[m[32m          headers,[m
+[32m+[m[32m        }),[m
+       ]);[m
+ [m
+[31m-      if (!listResponse.ok || !countResponse.ok) {[m
+[31m-        const failedResponse = !listResponse.ok[m
+[31m-          ? listResponse[m
+[31m-          : countResponse;[m
+[31m-        const body = await failedResponse.json().catch(() => ({}));[m
+[31m-        throw new Error([m
+[31m-          body.detail || `Could not load notifications (${failedResponse.status}).`[m
+[31m-        );[m
+[32m+[m[32m      if (!notificationsResponse.ok || !countResponse.ok) {[m
+[32m+[m[32m        throw new Error("Failed to load notifications.");[m
+       }[m
+ [m
+[31m-      const [listData, countData] = await Promise.all([[m
+[31m-        listResponse.json(),[m
+[31m-        countResponse.json(),[m
+[31m-      ]);[m
+[32m+[m[32m      const notificationsData = await notificationsResponse.json();[m
+[32m+[m[32m      const countData = await countResponse.json();[m
+ [m
+[31m-      setItems(Array.isArray(listData.items) ? listData.items : []);[m
+[31m-      setUnreadCount(Number(countData.unread_count ?? 0));[m
+[32m+[m[32m      setItems(notificationsData.items || []);[m
+[32m+[m[32m      setUnreadCount(countData.unread_count ?? 0);[m
+       setError("");[m
+     } catch (err) {[m
+[31m-      console.error("Could not load notifications:", err);[m
+[32m+[m[32m      console.error("Notification loading error:", err);[m
+       setError(err.message || "Could not load notifications.");[m
+     }[m
+   }, []);[m
+ [m
+[32m+[m[32m  // Initial load and automatic refresh[m
+   useEffect(() => {[m
+[31m-    loadNotifications();[m
+[32m+[m[32m    const initialTimeout = window.setTimeout(() => {[m
+[32m+[m[32m      void loadNotifications();[m
+[32m+[m[32m    }, 0);[m
+ [m
+[31m-    const intervalId = window.setInterval(loadNotifications, 30000);[m
+[31m-    return () => window.clearInterval(intervalId);[m
+[32m+[m[32m    const intervalId = window.setInterval(() => {[m
+[32m+[m[32m      void loadNotifications();[m
+[32m+[m[32m    }, 30000);[m
+[32m+[m
+[32m+[m[32m    return () => {[m
+[32m+[m[32m      window.clearTimeout(initialTimeout);[m
+[32m+[m[32m      window.clearInterval(intervalId);[m
+[32m+[m[32m    };[m
+   }, [loadNotifications]);[m
+ [m
+   const markRead = async (notificationId) => {[m
+     const token = localStorage.getItem("token");[m
+[31m-    if (!token) return;[m
+[32m+[m[32m    if (!token || loading) return;[m
+ [m
+     setLoading(true);[m
+[32m+[m
+     try {[m
+       const response = await fetch([m
+         `${API_BASE_URL}/api/notifications/${notificationId}/read`,[m
+[36m@@ -84,7 +90,9 @@[m [mexport default function StudentNotificationBell() {[m
+ [m
+       if (!response.ok) {[m
+         const body = await response.json().catch(() => ({}));[m
+[31m-        throw new Error(body.detail || "Could not mark notification as read.");[m
+[32m+[m[32m        throw new Error([m
+[32m+[m[32m          body.detail || "Could not mark notification as read."[m
+[32m+[m[32m        );[m
+       }[m
+ [m
+       setItems((previous) =>[m
+[36m@@ -94,8 +102,10 @@[m [mexport default function StudentNotificationBell() {[m
+             : item[m
+         )[m
+       );[m
+[32m+[m
+       setUnreadCount((previous) => Math.max(0, previous - 1));[m
+       setError("");[m
+[32m+[m
+       await loadNotifications();[m
+     } catch (err) {[m
+       console.error("Could not mark notification as read:", err);[m
+[36m@@ -107,9 +117,11 @@[m [mexport default function StudentNotificationBell() {[m
+ [m
+   const markAllRead = async () => {[m
+     const token = localStorage.getItem("token");[m
+[32m+[m
+     if (!token || unreadCount === 0 || loading) return;[m
+ [m
+     setLoading(true);[m
+[32m+[m
+     try {[m
+       const response = await fetch([m
+         `${API_BASE_URL}/api/notifications/read-all`,[m
+[36m@@ -121,12 +133,15 @@[m [mexport default function StudentNotificationBell() {[m
+ [m
+       if (!response.ok) {[m
+         const body = await response.json().catch(() => ({}));[m
+[31m-        throw new Error(body.detail || "Could not mark all as read.");[m
+[32m+[m[32m        throw new Error([m
+[32m+[m[32m          body.detail || "Could not mark all as read."[m
+[32m+[m[32m        );[m
+       }[m
+ [m
+       setItems((previous) =>[m
+         previous.map((item) => ({ ...item, is_read: 1 }))[m
+       );[m
+[32m+[m
+       setUnreadCount(0);[m
+       setError("");[m
+     } catch (err) {[m
+[36m@@ -143,13 +158,14 @@[m [mexport default function StudentNotificationBell() {[m
+         type="button"[m
+         onClick={() => {[m
+           setOpen((value) => !value);[m
+[31m-          if (!open) loadNotifications();[m
+[32m+[m[32m          if (!open) void loadNotifications();[m
+         }}[m
+         aria-label={`Notifications (${unreadCount} unread)`}[m
+         aria-expanded={open}[m
+         className="relative rounded-full p-2 text-slate-600 transition hover:bg-slate-100"[m
+       >[m
+         <Bell size={21} />[m
+[32m+[m
+         {unreadCount > 0 && ([m
+           <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">[m
+             {unreadCount > 99 ? "99+" : unreadCount}[m
+[36m@@ -161,7 +177,9 @@[m [mexport default function StudentNotificationBell() {[m
+         <div className="absolute right-0 z-50 mt-2 w-[min(90vw,380px)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">[m
+           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">[m
+             <div>[m
+[31m-              <h3 className="font-semibold text-slate-900">Notifications</h3>[m
+[32m+[m[32m              <h3 className="font-semibold text-slate-900">[m
+[32m+[m[32m                Notifications[m
+[32m+[m[32m              </h3>[m
+               <p className="text-xs text-slate-500">[m
+                 {unreadCount} unread[m
+               </p>[m
+[36m@@ -187,16 +205,23 @@[m [mexport default function StudentNotificationBell() {[m
+           <div className="max-h-96 overflow-y-auto">[m
+             {items.length === 0 ? ([m
+               <p className="p-6 text-center text-sm text-slate-500">[m
+[31m-                {error ? "Notifications could not be loaded." : "No notifications yet."}[m
+[32m+[m[32m                {error[m
+[32m+[m[32m                  ? "Notifications could not be loaded."[m
+[32m+[m[32m                  : "No notifications yet."}[m
+               </p>[m
+             ) : ([m
+               items.map((item) => ([m
+                 <button[m
+                   type="button"[m
+                   key={item.user_notification_id}[m
+[31m-                  onClick={() => isUnread(item.is_read) && markRead(item.notification_id)}[m
+[32m+[m[32m                  onClick={() =>[m
+[32m+[m[32m                    isUnread(item.is_read) &&[m
+[32m+[m[32m                    markRead(item.notification_id)[m
+[32m+[m[32m                  }[m
+                   className={`block w-full border-b border-slate-100 px-4 py-3 text-left transition hover:bg-slate-50 ${[m
+[31m-                    isUnread(item.is_read) ? "bg-sky-50/60" : "bg-white"[m
+[32m+[m[32m                    isUnread(item.is_read)[m
+[32m+[m[32m                      ? "bg-sky-50/60"[m
+[32m+[m[32m                      : "bg-white"[m
+                   }`}[m
+                 >[m
+                   <div className="flex items-start gap-2">[m
+[36m@@ -208,9 +233,11 @@[m [mexport default function StudentNotificationBell() {[m
+                       <p className="text-sm font-semibold text-slate-800">[m
+                         {item.title}[m
+                       </p>[m
+[32m+[m
+                       <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-slate-600">[m
+                         {item.message}[m
+                       </p>[m
+[32m+[m
+                       <p className="mt-2 text-[11px] text-slate-400">[m
+                         {item.delivered_at[m
+                           ? new Date(item.delivered_at).toLocaleString()[m
+[1mdiff --git a/frontend/src/pages/Dashboard/Notifications.jsx b/frontend/src/pages/Dashboard/Notifications.jsx[m
+[1mindex 0508fd8..52ae8c7 100644[m
+[1m--- a/frontend/src/pages/Dashboard/Notifications.jsx[m
+[1m+++ b/frontend/src/pages/Dashboard/Notifications.jsx[m
+[36m@@ -11,9 +11,7 @@[m [mimport {[m
+ import { NavLink } from "react-router";[m
+ import { useCallback, useEffect, useState } from "react";[m
+ [m
+[31m-const API_BASE_URL = ([m
+[31m-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"[m
+[31m-).replace(/\/+$/, "");[m
+[32m+[m[32mconst API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000");[m
+ [m
+ const getAuthHeaders = () => {[m
+   const token = localStorage.getItem("token");[m
+[36m@@ -24,8 +22,7 @@[m [mconst getAuthHeaders = () => {[m
+   };[m
+ };[m
+ [m
+[31m-const isUnread = (value) =>[m
+[31m-  value === 0 || value === false || value === "0";[m
+[32m+[m[32mconst isUnread = (value) => value === 0 || value === false || value === "0";[m
+ [m
+ const Notifications = () => {[m
+   const [notifications, setNotifications] = useState([]);[m
+[36m@@ -50,7 +47,7 @@[m [mconst Notifications = () => {[m
+       if (!response.ok) {[m
+         const body = await response.json().catch(() => ({}));[m
+         throw new Error([m
+[31m-          body.detail || `Could not load notifications (${response.status}).`[m
+[32m+[m[32m          body.detail || `Could not load notifications (${response.status}).`,[m
+         );[m
+       }[m
+ [m
+[36m@@ -69,7 +66,7 @@[m [mconst Notifications = () => {[m
+           time: item.delivered_at[m
+             ? new Date(item.delivered_at).toLocaleString()[m
+             : "",[m
+[31m-        }))[m
+[32m+[m[32m        })),[m
+       );[m
+       setError("");[m
+     } catch (err) {[m
+[36m@@ -81,11 +78,15 @@[m [mconst Notifications = () => {[m
+   }, []);[m
+ [m
+   useEffect(() => {[m
+[31m-    fetchNotifications();[m
+[32m+[m[32m    const timeoutId = window.setTimeout(() => {[m
+[32m+[m[32m      fetchNotifications();[m
+[32m+[m[32m    }, 0);[m
+[32m+[m
+[32m+[m[32m    return () => window.clearTimeout(timeoutId);[m
+   }, [fetchNotifications]);[m
+ [m
+   const unreadCount = notifications.filter([m
+[31m-    (notification) => notification.unread[m
+[32m+[m[32m    (notification) => notification.unread,[m
+   ).length;[m
+ [m
+   const filteredNotifications =[m
+[36m@@ -95,7 +96,7 @@[m [mconst Notifications = () => {[m
+ [m
+   const markNotificationRead = async (notificationId) => {[m
+     const notification = notifications.find([m
+[31m-      (item) => item.id === notificationId[m
+[32m+[m[32m      (item) => item.id === notificationId,[m
+     );[m
+ [m
+     if (!notification || !notification.unread) return;[m
+[36m@@ -106,7 +107,7 @@[m [mconst Notifications = () => {[m
+         {[m
+           method: "PATCH",[m
+           headers: getAuthHeaders(),[m
+[31m-        }[m
+[32m+[m[32m        },[m
+       );[m
+ [m
+       if (!response.ok) {[m
+[36m@@ -116,8 +117,8 @@[m [mconst Notifications = () => {[m
+ [m
+       setNotifications((previous) =>[m
+         previous.map((item) =>[m
+[31m-          item.id === notificationId ? { ...item, unread: false } : item[m
+[31m-        )[m
+[32m+[m[32m          item.id === notificationId ? { ...item, unread: false } : item,[m
+[32m+[m[32m        ),[m
+       );[m
+       setError("");[m
+     } catch (err) {[m
+[36m@@ -136,7 +137,7 @@[m [mconst Notifications = () => {[m
+         {[m
+           method: "PATCH",[m
+           headers: getAuthHeaders(),[m
+[31m-        }[m
+[32m+[m[32m        },[m
+       );[m
+ [m
+       if (!response.ok) {[m
+[36m@@ -145,7 +146,7 @@[m [mconst Notifications = () => {[m
+       }[m
+ [m
+       setNotifications((previous) =>[m
+[31m-        previous.map((item) => ({ ...item, unread: false }))[m
+[32m+[m[32m        previous.map((item) => ({ ...item, unread: false })),[m
+       );[m
+       setError("");[m
+     } catch (err) {[m
