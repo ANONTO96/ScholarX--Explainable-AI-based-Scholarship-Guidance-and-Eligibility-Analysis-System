@@ -15,6 +15,7 @@ import {
 import { FcGoogle } from "react-icons/fc";
 import { FaFacebookF } from "react-icons/fa";
 import Loader from "../components/ReusableComp/Loader";
+import toast from "react-hot-toast";
 
 const Login = () => {
     const navigate = useNavigate();
@@ -30,11 +31,11 @@ const Login = () => {
 
     const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-    console.log("[LOGIN DEBUG]", {
-        apiBaseUrl: import.meta.env.VITE_API_BASE_URL,
-        endpoint: `${import.meta.env.VITE_API_BASE_URL}/api/auth/login`,
-        method: "POST",
-    });
+    // console.log("[LOGIN DEBUG]", {
+    //     apiBaseUrl: import.meta.env.VITE_API_BASE_URL,
+    //     endpoint: `${import.meta.env.VITE_API_BASE_URL}/api/auth/login`,
+    //     method: "POST",
+    // });
 
     // =========================================================
     // FORM CHANGE
@@ -93,19 +94,22 @@ const Login = () => {
                 return;
             }
 
-            console.log("Login successful:", data);
-            console.log("[AUTH RESPONSE]", {
-                status: response.status,
-                ok: response.ok,
-            });
+            // console.log("Login successful:", data);
+            // console.log("[AUTH RESPONSE]", {
+            //     status: response.status,
+            //     ok: response.ok,
+            // });
 
             localStorage.setItem("token", data.token);
             localStorage.setItem("user", JSON.stringify(data.user));
 
             navigate("/");
         } catch (error) {
-            console.error("Login failed:", error);
-            console.error("[AUTH NETWORK ERROR]", error.message);
+             toast.error(
+        error.response?.data?.detail ||
+        error.response?.data?.message ||
+        "Login failed. Please check your internet connection and try again."
+    );
         } finally {
             setIsLoading(false);
         }

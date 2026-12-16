@@ -16,16 +16,17 @@ import {
 import { FcGoogle } from "react-icons/fc";
 import { FaFacebookF } from "react-icons/fa";
 import Loader from "../components/ReusableComp/Loader";
+import toast from "react-hot-toast";
 
 const Register = () => {
     const navigate = useNavigate();
     const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-    console.log("[REGISTER DEBUG]", {
-        apiBaseUrl: import.meta.env.VITE_API_BASE_URL,
-        endpoint: `${import.meta.env.VITE_API_BASE_URL}/api/auth/register`,
-        method: "POST",
-    });
+    // console.log("[REGISTER DEBUG]", {
+    //     apiBaseUrl: import.meta.env.VITE_API_BASE_URL,
+    //     endpoint: `${import.meta.env.VITE_API_BASE_URL}/api/auth/register`,
+    //     method: "POST",
+    // });
 
     // =========================================================
     // Google OAuth
@@ -166,7 +167,7 @@ const Register = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        console.log("Form data:", formData);
+        // console.log("Form data:", formData);
         setAttemptedSubmit(true);
 
         // Mark all fields as touched so errors are visible.
@@ -217,7 +218,7 @@ if (!response.ok) {
   return;
 }
 
-            console.log("Registration successful:", data);
+            // console.log("Registration successful:", data);
 
             if (data.token) {
                 localStorage.setItem("token", data.token);
@@ -232,7 +233,7 @@ if (!response.ok) {
 
             navigate("/");
         } catch (error) {
-            console.error("Registration failed:", error);
+            toast.error("Registration failed:", error);
         } finally {
             setIsLoading(false);
         }

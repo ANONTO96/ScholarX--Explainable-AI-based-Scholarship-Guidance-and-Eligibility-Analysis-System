@@ -82,6 +82,20 @@ def require_notification_user(current_user=Depends(get_current_user)):
     return user
 
 def _smtp_settings():
+    print("========== SMTP DEBUG ==========")
+
+    for key in [
+        "SMTP_HOST",
+        "SMTP_PORT",
+        "SMTP_USERNAME",
+        "SMTP_PASSWORD",
+        "SMTP_FROM_EMAIL",
+        "SMTP_USE_SSL",
+        "SMTP_USE_TLS"
+    ]:
+        print(f"{key}: {'LOADED' if os.getenv(key) else 'MISSING'}")
+
+    print("================================")
     host = os.getenv("SMTP_HOST")
     username = os.getenv("SMTP_USERNAME")
     password = os.getenv("SMTP_PASSWORD")

@@ -11,9 +11,7 @@ import {
 import { NavLink } from "react-router";
 import { useCallback, useEffect, useState } from "react";
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
-).replace(/\/+$/, "");
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000");
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem("token");
@@ -24,8 +22,7 @@ const getAuthHeaders = () => {
   };
 };
 
-const isUnread = (value) =>
-  value === 0 || value === false || value === "0";
+const isUnread = (value) => value === 0 || value === false || value === "0";
 
 const Notifications = () => {
   const [notifications, setNotifications] = useState([]);
@@ -50,7 +47,7 @@ const Notifications = () => {
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
         throw new Error(
-          body.detail || `Could not load notifications (${response.status}).`
+          body.detail || `Could not load notifications (${response.status}).`,
         );
       }
 
@@ -69,7 +66,7 @@ const Notifications = () => {
           time: item.delivered_at
             ? new Date(item.delivered_at).toLocaleString()
             : "",
-        }))
+        })),
       );
       setError("");
     } catch (err) {
@@ -81,12 +78,15 @@ const Notifications = () => {
   }, []);
 
   useEffect(() => {
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  fetchNotifications();
-}, [fetchNotifications]);
+    const timeoutId = window.setTimeout(() => {
+      fetchNotifications();
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [fetchNotifications]);
 
   const unreadCount = notifications.filter(
-    (notification) => notification.unread
+    (notification) => notification.unread,
   ).length;
 
   const filteredNotifications =
@@ -96,7 +96,7 @@ const Notifications = () => {
 
   const markNotificationRead = async (notificationId) => {
     const notification = notifications.find(
-      (item) => item.id === notificationId
+      (item) => item.id === notificationId,
     );
 
     if (!notification || !notification.unread) return;
@@ -107,7 +107,7 @@ const Notifications = () => {
         {
           method: "PATCH",
           headers: getAuthHeaders(),
-        }
+        },
       );
 
       if (!response.ok) {
@@ -117,8 +117,8 @@ const Notifications = () => {
 
       setNotifications((previous) =>
         previous.map((item) =>
-          item.id === notificationId ? { ...item, unread: false } : item
-        )
+          item.id === notificationId ? { ...item, unread: false } : item,
+        ),
       );
       setError("");
     } catch (err) {
@@ -137,7 +137,7 @@ const Notifications = () => {
         {
           method: "PATCH",
           headers: getAuthHeaders(),
-        }
+        },
       );
 
       if (!response.ok) {
@@ -146,7 +146,7 @@ const Notifications = () => {
       }
 
       setNotifications((previous) =>
-        previous.map((item) => ({ ...item, unread: false }))
+        previous.map((item) => ({ ...item, unread: false })),
       );
       setError("");
     } catch (err) {
