@@ -199,3 +199,12 @@ SCHOLARSHIP EXTRACTION PIPELINE COMPLETED
 Extracted JSON saved to:
 H:\Final Year Project\ScholarX--Explainable-AI-based-Scholarship-Guidance-and-Eligibility-Analysis-System\backend\ai\china\extracted_rule.json
 ===== finished at 2026-11-26T19:19:44.722356+00:00 | exit code 0 =====
+
+===== china_crawler started at 2026-12-13T19:28:25.117567+00:00 | job 8295f41b-d2c8-46c4-b90d-7d9c4388d98a =====
+Chinese Government Scholarship (CGS) / CSC Type A
+Final Data to Insert/Update: 2026-01-10
+Scholarship data updated successfully.
+Scholarship ID: 1
+Scholarship: {'inserted': 0, 'updated': 1, 'unchanged': 0}
+Sections: {'inserted': 0, 'updated': 0, 'unchanged': 4}
+===== finished at 2026-12-13T19:28:27.110585+00:00 | exit code 0 =====
